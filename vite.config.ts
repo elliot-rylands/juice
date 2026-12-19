@@ -5,5 +5,6 @@ import { fileURLToPath, URL } from 'node:url'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: { rollupOptions: { input: { main: 'index.html', playground: 'playground.html' } } },
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
 })

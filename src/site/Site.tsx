@@ -1,0 +1,198 @@
+import { useState, type ReactNode } from 'react'
+import { Juice } from '@/juice'
+import { behaviours } from '@/juice/behaviours'
+import { CollectorCard } from '../demo/components'
+
+const G = 'linear-gradient(135deg,#FFD43B,#FF923D 30%,#F53688 65%,#D525D9)'
+const base = import.meta.env.BASE_URL
+const NPX = 'npx juice-dev init'
+
+function Copy({ text, label }: { text: string; label?: string }) {
+  const [done, setDone] = useState(false)
+  return (
+    <Juice on="press:sink" kind="button">
+      <button
+        onClick={async () => { await navigator.clipboard.writeText(text); setDone(true); setTimeout(() => setDone(false), 1400) }}
+        className="group inline-flex items-center gap-3 rounded-xl bg-white/[0.06] px-4 py-3 font-mono text-[14px] text-zinc-100 ring-1 ring-white/10 hover:bg-white/[0.09]"
+      >
+        <span className="text-zinc-500">$</span>
+        {label ?? text}
+        <span className="ml-2 rounded-md bg-white/10 px-2 py-0.5 font-sans text-[11px] font-medium text-zinc-300">{done ? 'Copied' : 'Copy'}</span>
+      </button>
+    </Juice>
+  )
+}
+
+function Square({ round }: { round?: boolean }) {
+  return <div className={`size-16 ${round ? 'rounded-full' : 'rounded-2xl'} shadow-[0_10px_30px_-8px_rgba(245,54,136,.55)]`} style={{ background: G }} />
+}
+
+const tiles: { name: string; on: string; round?: boolean; hint: string }[] = [
+  { name: 'Lift', on: 'hover:lift', hint: 'hover' },
+  { name: 'Squish', on: 'press:squish', hint: 'press' },
+  { name: 'Spin', on: 'hover:spin', hint: 'hover' },
+  { name: 'Pop', on: 'press:pop hover:grow', hint: 'press' },
+  { name: 'Tilt', on: 'hover:tilt', hint: 'hover' },
+  { name: 'Ripple', on: 'press:ring', round: true, hint: 'press' },
+  { name: 'Magnetic', on: 'hover:magnetic', hint: 'hover' },
+  { name: 'Sparkle', on: 'hover:sparkle', hint: 'hover' },
+  { name: 'Glow', on: 'hover:glow loop:float', hint: 'hover' },
+  { name: 'Confetti', on: 'press:confetti press:pop', hint: 'press' },
+  { name: 'Wiggle', on: 'loop:wiggle press:sink', hint: 'loop' },
+  { name: 'Snap back', on: 'drag:snap', round: true, hint: 'drag' },
+]
+
+function Section({ id, eyebrow, title, children }: { id?: string; eyebrow: string; title: ReactNode; children: ReactNode }) {
+  return (
+    <section id={id} className="mx-auto max-w-6xl px-6 py-24">
+      <Juice on="scroll:reveal" block kind="text">
+        <p className="mb-3 font-mono text-[12px] uppercase tracking-[0.18em] text-zinc-500">{eyebrow}</p>
+        <h2 className="mb-10 max-w-2xl text-4xl font-semibold tracking-tight text-white md:text-5xl">{title}</h2>
+      </Juice>
+      {children}
+    </section>
+  )
+}
+
+export function Site() {
+  const counts = ['hover', 'press', 'scroll', 'enter', 'text'].map((c) => [c, behaviours.filter((b) => b.category === c).length] as const)
+  return (
+    <div className="min-h-screen overflow-x-hidden bg-[#0B0A10] font-sans text-zinc-300 antialiased">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[720px] bg-[radial-gradient(900px_480px_at_80%_10%,rgba(213,37,217,.28),transparent_60%),radial-gradient(700px_400px_at_10%_30%,rgba(255,146,61,.12),transparent_60%)]" />
+
+      <header className="relative z-10 mx-auto flex max-w-6xl items-center gap-6 px-6 py-6">
+        <img src={`${base}juice-logo.png`} alt="Juice" className="h-8 w-auto" />
+        <nav className="ml-auto flex items-center gap-6 text-[14px] font-medium">
+          <a href="#play" className="hover:text-white">Interactions</a>
+          <a href="#start" className="hover:text-white">Get started</a>
+          <a href={`${base}playground.html`} className="hover:text-white">Playground</a>
+          <Juice on="hover:magnetic press:sink" kind="button">
+            <a href="https://github.com/elliot-rylands/juice" className="rounded-lg bg-white px-3.5 py-2 text-[13px] font-semibold text-black">GitHub</a>
+          </Juice>
+        </nav>
+      </header>
+
+      <main className="relative z-10">
+        <section className="mx-auto grid max-w-6xl items-center gap-12 px-6 pb-20 pt-12 md:grid-cols-[1.2fr_1fr]">
+          <div>
+            <Juice on="enter:rise" block kind="text">
+              <span className="inline-flex items-center gap-2 rounded-full bg-white/5 px-3 py-1 text-[12px] font-medium text-zinc-300 ring-1 ring-white/10">
+                <span className="size-1.5 rounded-full" style={{ background: G }} /> Open source · {behaviours.length} behaviours
+              </span>
+              <h1 className="mt-6 text-6xl font-semibold leading-[1.02] tracking-[-0.04em] text-white md:text-7xl">
+                Add <span className="bg-clip-text text-transparent" style={{ backgroundImage: G }}>life</span> to your codebase.
+              </h1>
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-zinc-400">
+                An open-source toolkit for adding delightful interactions and behaviours to the React and Tailwind components you already have. Less boilerplate. More personality.
+              </p>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <Copy text={NPX} />
+                <Juice on="hover:lift hover:glow press:sink" kind="button">
+                  <a href={`${base}playground.html`} className="rounded-xl px-5 py-3 text-[14px] font-semibold text-white" style={{ background: G }}>Open the playground</a>
+                </Juice>
+              </div>
+            </Juice>
+          </div>
+          <div className="flex justify-center md:justify-end">
+            <Juice on="enter:zoom hover:holo hover:sparkle" kind="card">
+              <CollectorCard />
+            </Juice>
+          </div>
+        </section>
+
+        <Section id="play" eyebrow="Interactions" title={<>Go on. Hover, tap and play.</>}>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {tiles.map((t) => (
+              <div key={t.name} className="flex h-44 flex-col items-center justify-center gap-5 rounded-2xl bg-white/[0.03] ring-1 ring-white/10">
+                <Juice on={t.on} force kind="icon"><Square round={t.round} /></Juice>
+                <div className="text-center">
+                  <p className="text-[14px] font-medium text-white">{t.name}</p>
+                  <p className="font-mono text-[11px] text-zinc-500">{t.on.split(' ')[0]}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="mt-6 font-mono text-[13px] text-zinc-500">// A little interaction goes a long way. {counts.map(([c, n]) => `${n} ${c}`).join(' · ')} and more in the <a className="text-zinc-300 underline decoration-white/20 underline-offset-4" href={`${base}playground.html`}>playground</a>.</p>
+        </Section>
+
+        <Section eyebrow="Smart by default" title="It knows when to work, and when not to.">
+          <div className="grid gap-3 md:grid-cols-3">
+            {[
+              ['Reads your component', 'Juice detects buttons, cards, text, images, icons, fields and lists, and skips what would look wrong. Holo foil on a headline? Skipped, with a reason.'],
+              ['Kind to everyone', 'Hover effects switch off on touch screens. Movement switches off for people who prefer reduced motion. Only transform, opacity and filter ever animate.'],
+              ['Tame to bold', 'Every behaviour is tame, lively or bold. Cap a product app at tame and let the marketing site go bold, with one prop.'],
+            ].map(([h, p]) => (
+              <Juice key={h} on="scroll:reveal hover:spotlight" block kind="card">
+                <div className="h-full rounded-2xl bg-white/[0.03] p-6 ring-1 ring-white/10">
+                  <h3 className="text-lg font-semibold text-white">{h}</h3>
+                  <p className="mt-2 leading-relaxed text-zinc-400">{p}</p>
+                </div>
+              </Juice>
+            ))}
+          </div>
+        </Section>
+
+        <Section id="start" eyebrow="Get started" title="One line in your terminal.">
+          <div className="grid gap-3 md:grid-cols-3">
+            <Step n="1" title="What you need">
+              <ul className="space-y-1.5 text-zinc-400">
+                <li>· React 18 or newer</li>
+                <li>· Tailwind CSS (for the Lookbook)</li>
+                <li>· Node 18 or newer</li>
+                <li>· Next.js or Vite</li>
+              </ul>
+              <p className="mt-3 text-[13px] text-zinc-500">Motion is installed for you.</p>
+            </Step>
+            <Step n="2" title="Run it in your project">
+              <pre className="overflow-x-auto rounded-xl bg-black/60 p-4 font-mono text-[13px] leading-relaxed text-zinc-200 ring-1 ring-white/10">{`$ ${NPX}
+
+✓ Copied the library to src/juice
+✓ Found 12 components
+✓ Added the Lookbook`}</pre>
+              <p className="mt-3 text-[13px] text-zinc-500">Juice lands in your repo as code you own. Nothing is overwritten.</p>
+            </Step>
+            <Step n="3" title="Wrap and play">
+              <pre className="overflow-x-auto rounded-xl bg-black/60 p-4 font-mono text-[13px] leading-relaxed text-zinc-200 ring-1 ring-white/10">{`<Juice on="hover:lift press:sink">
+  <Button>Book now</Button>
+</Juice>`}</pre>
+              <p className="mt-3 text-[13px] text-zinc-500">Open <span className="font-mono text-zinc-300">/juice</span> in your dev server to click behaviours onto your own components.</p>
+            </Step>
+          </div>
+          <div className="mt-6 flex flex-wrap gap-2 font-mono text-[13px] text-zinc-500">
+            {['npx juice-dev list', 'npx juice-dev check', 'npx juice-dev update'].map((c) => <span key={c} className="rounded-lg bg-white/[0.04] px-3 py-1.5 ring-1 ring-white/10">{c}</span>)}
+          </div>
+        </Section>
+
+        <section className="mx-auto max-w-6xl px-6 pb-28">
+          <Juice on="scroll:reveal hover:beam" block kind="card">
+            <div className="relative overflow-hidden rounded-3xl p-12 text-center ring-1 ring-white/10" style={{ background: 'radial-gradient(600px 240px at 50% 0%, rgba(245,54,136,.25), transparent 70%), #100e16' }}>
+              <h2 className="text-4xl font-semibold tracking-tight text-white md:text-5xl">Good code. Better feels.</h2>
+              <p className="mx-auto mt-4 max-w-lg text-zinc-400">Free and open source, MIT licensed. Add a little personality to something you shipped this week.</p>
+              <div className="mt-8 flex justify-center"><Copy text={NPX} /></div>
+            </div>
+          </Juice>
+        </section>
+      </main>
+
+      <footer className="border-t border-white/10">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-6 py-8 text-[13px] text-zinc-500">
+          <img src={`${base}favicon.png`} alt="" className="size-6" />
+          <span>Get juicy.</span>
+          <span className="ml-auto">Made by <a className="text-zinc-300 hover:text-white" href="https://elliotrylands.com">Elliot Rylands</a> · <a className="text-zinc-300 hover:text-white" href="https://github.com/elliot-rylands/juice">GitHub</a></span>
+        </div>
+      </footer>
+    </div>
+  )
+}
+
+function Step({ n, title, children }: { n: string; title: string; children: ReactNode }) {
+  return (
+    <Juice on="scroll:reveal" block kind="card">
+      <div className="h-full rounded-2xl bg-white/[0.03] p-6 ring-1 ring-white/10">
+        <span className="grid size-8 place-items-center rounded-lg font-mono text-[13px] font-semibold text-black" style={{ background: G }}>{n}</span>
+        <h3 className="mb-4 mt-4 text-lg font-semibold text-white">{title}</h3>
+        {children}
+      </div>
+    </Juice>
+  )
+}
