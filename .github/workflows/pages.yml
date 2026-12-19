@@ -23,7 +23,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run build -- --base=/juice/
+      - run: npm run typecheck
+      - run: npm run build:cdn
+      - run: npx vite build --base=/juice/
+      - run: cp cdn/*.js dist/ && cp integrations/wordpress/juice.zip dist/juice-wordpress.zip
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
