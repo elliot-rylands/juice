@@ -6,6 +6,8 @@
 
 **[juice-dev-kappa.vercel.app](https://juice-dev-kappa.vercel.app)** · [Playground](https://juice-dev-kappa.vercel.app/playground.html)
 
+https://github.com/user-attachments/assets/2acb4a70-3e48-4ac3-8996-f4fe8a94055b
+
 ```bash
 npx juice-dev init
 ```
