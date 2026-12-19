@@ -10,6 +10,33 @@
 npx juice-dev init
 ```
 
+Available from January 2027.
+
+## From the playground
+
+<table>
+<tr>
+<td><img src="docs/gifs/splash.gif" alt="Splash and boing on a button" width="240"></td>
+<td><img src="docs/gifs/holo.gif" alt="Holo foil and sparkle on a collector card" width="240"></td>
+<td><img src="docs/gifs/tilt.gif" alt="Tilt and spotlight on a feature card" width="240"></td>
+</tr>
+<tr>
+<td align="center"><code>juice:splash press:boing</code></td>
+<td align="center"><code>hover:holo hover:sparkle</code></td>
+<td align="center"><code>hover:tilt hover:spotlight</code></td>
+</tr>
+<tr>
+<td><img src="docs/gifs/fizz.gif" alt="Fizz and lift on a button" width="240"></td>
+<td><img src="docs/gifs/draw.gif" alt="Path draw on a lightning bolt" width="240"></td>
+<td><img src="docs/gifs/orbit.gif" alt="Orbiting dots around an icon button" width="240"></td>
+</tr>
+<tr>
+<td align="center"><code>juice:fizz hover:lift</code></td>
+<td align="center"><code>path:draw</code></td>
+<td align="center"><code>path:orbit</code></td>
+</tr>
+</table>
+
 That one line copies Juice into your app, finds your components, and adds a **Lookbook** where you click behaviours onto your own components and watch them come alive. No new design system, no lock-in: the code lands in your repo and it is yours.
 
 ## Why Juice
