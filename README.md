@@ -1,6 +1,8 @@
 <img src=".github/preview.gif" width="100%" alt="Juice: add life to your codebase">
 
-**Add life to your codebase.** Juice is an open source toolkit of 57 interactions and behaviours for the React and Tailwind components you **already have**. Wrap a component, say what it should do, and Juice works out the rest.
+**Add life to your codebase.** Juice is an open-source toolkit for adding delightful interactions and behaviours to existing interfaces: 57 of them, for the React and Tailwind components you **already have**. Wrap a component, say what it should do, and Juice works out the rest.
+
+*Less boilerplate. More personality.*
 
 ```bash
 npx juice-dev init
@@ -13,7 +15,7 @@ That one line copies Juice into your app, finds your components, and adds a **Lo
 Most motion libraries hand you *their* animated components. At work you rarely want a new button. You want **your** button, the one in your design system, to lift on hover and sink when pressed. Juice adds behaviours, not components.
 
 - **Smart.** Juice detects what it is wrapping (button, card, text, image, icon, form field or list) and skips what would look wrong. Holo foil on a headline? Skipped, with a reason.
-- **Kind by default.** Hover effects switch off on touch screens, movement switches off for people who prefer reduced motion, and everything animates transform, opacity or filter only.
+- **Accessible and non-destructive.** Juice never rewrites your components, it wraps them. Hover effects switch off on touch screens, movement switches off for people who prefer reduced motion, and everything animates transform, opacity or filter only.
 - **Tiered.** Every behaviour is 🟢 tame, 🟡 lively or 🟣 bold. Cap it with `maxTier="tame"` for product UI and let marketing pages go bold.
 - **One feel.** Durations, easings and springs come from one `tokens.ts`, so every interaction in the product feels related.
 - **A Lookbook that runs anywhere.** Locally, or on any environment you deploy, like staging. Click behaviours, see them live, copy the code.
@@ -192,4 +194,6 @@ React, Tailwind CSS and [Motion](https://motion.dev). Brand colours: Blackcurran
 - A rules file so Claude and Cursor reach for Juice behaviours and your tokens
 - Page transitions and shared layout morphs
 
-MIT licensed. Made by [Elliot Rylands](https://elliotrylands.com). Good code. Better feels.
+MIT licensed. Made by [Elliot Rylands](https://elliotrylands.com).
+
+**Good code. Better feels.** Get juicy. 🧃
