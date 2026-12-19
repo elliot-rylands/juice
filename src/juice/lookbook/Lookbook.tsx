@@ -48,7 +48,7 @@ export function Lookbook({ stories, env = 'local', title = 'Lookbook', logo }: L
   const [copied, setCopied] = useState(false)
   const [lang, setLang] = useState<'react' | 'html'>('react')
   const [kind, setKind] = useState<Kind | null>(null)
-  const [skipped, setSkipped] = useState<Skipped[]>([])
+  const [pane, setPane] = useState<'stage' | 'components' | 'behaviours'>('stage')
   const reduced = !!useReducedMotion()
   const touch = useTouch()
 
@@ -66,7 +66,7 @@ export function Lookbook({ stories, env = 'local', title = 'Lookbook', logo }: L
     setReplay((r) => r + 1)
   }
 
-  const choose = (i: number) => { setActive(i); setKind(null); setReplay((r) => r + 1) }
+  const choose = (i: number) => { setActive(i); setKind(null); setReplay((r) => r + 1); setPane('stage') }
 
   const snippet = useMemo(() => {
     const inner = story?.code ?? `<${(story?.name ?? 'Component').split(/[\s/]+/)[0]} />`
@@ -94,17 +94,17 @@ export function Lookbook({ stories, env = 'local', title = 'Lookbook', logo }: L
   return (
     <div className="min-h-screen bg-[#000000] font-sans text-[14px] text-zinc-50 antialiased">
       {usesScroll && <ScrollProgress />}
-      <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-white/10 bg-[#000000]/85 px-5 backdrop-blur">
+      <header className="sticky top-0 z-30 flex flex-wrap items-center gap-2 border-b border-white/10 bg-[#000000]/85 px-3 py-2 backdrop-blur sm:h-14 sm:gap-3 sm:px-5">
         {logo ?? (<><span className="grid size-7 place-items-center rounded-lg text-[13px] font-bold text-white" style={{ background: GRADIENT }}>J</span><span className="font-semibold">Juice</span></>)}
-        <span className="text-zinc-400">/</span>
-        <span className="text-zinc-400">{title}</span>
-        <span className="ml-2 rounded-full border border-white/10 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-zinc-500">{env}</span>
-        <span className="ml-1 text-[12px] text-zinc-400">{behaviours.length} behaviours</span>
-        <div className="ml-auto flex items-center gap-2">
+        <span className="hidden text-zinc-400 sm:inline">/</span>
+        <span className="hidden text-zinc-400 sm:inline">{title}</span>
+        <span className="rounded-full border border-white/10 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-zinc-500">{env}</span>
+        <span className="hidden text-[12px] text-zinc-400 md:inline">{behaviours.length} behaviours</span>
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
           <div className="flex rounded-lg border border-white/10 p-0.5" role="radiogroup" aria-label="Boldest allowed">
             {tiers.map((t) => (
               <button key={t.id} role="radio" aria-checked={maxTier === t.id} title={t.hint} onClick={() => { setMaxTier(t.id); setReplay((r) => r + 1) }}
-                className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[12px] font-medium ${maxTier === t.id ? 'bg-white text-black' : 'text-zinc-400 hover:bg-white/5'}`}>
+                className={`flex items-center gap-1.5 rounded-md px-2 py-1 text-[12px] font-medium sm:px-2.5 ${maxTier === t.id ? 'bg-white text-black' : 'text-zinc-400 hover:bg-white/5'}`}>
                 <span className={`size-1.5 rounded-full ${tierDot[t.id]}`} />{t.label}
               </button>
             ))}
@@ -112,13 +112,21 @@ export function Lookbook({ stories, env = 'local', title = 'Lookbook', logo }: L
           <label className="flex items-center gap-1.5 text-[12px] text-zinc-400" title="Run everything, even what does not fit">
             <input type="checkbox" checked={force} onChange={(e) => { setForce(e.target.checked); setReplay((r) => r + 1) }} /> Force
           </label>
-          <button onClick={() => setReplay((r) => r + 1)} className="rounded-lg border border-white/10 px-3 py-1.5 font-medium text-zinc-300 hover:bg-white/5">Replay</button>
-          <button onClick={() => { setPicked([]); setReplay((r) => r + 1) }} className="rounded-lg border border-white/10 px-3 py-1.5 font-medium text-zinc-300 hover:bg-white/5">Clear</button>
+          <button onClick={() => setReplay((r) => r + 1)} className="rounded-lg border border-white/10 px-2.5 py-1.5 font-medium text-zinc-300 hover:bg-white/5 sm:px-3">Replay</button>
+          <button onClick={() => { setPicked([]); setReplay((r) => r + 1) }} className="rounded-lg border border-white/10 px-2.5 py-1.5 font-medium text-zinc-300 hover:bg-white/5 sm:px-3">Clear</button>
         </div>
       </header>
 
-      <div className="grid grid-cols-[210px_1fr_360px]">
-        <nav className="sticky top-14 h-[calc(100vh-56px)] overflow-y-auto border-r border-white/10 p-3">
+      <div className="sticky top-[var(--lb-bar,0px)] z-20 flex border-b border-white/10 bg-[#000000] lg:hidden" role="tablist">
+        {(['components', 'stage', 'behaviours'] as const).map((p) => (
+          <button key={p} role="tab" aria-selected={pane === p} onClick={() => setPane(p)}
+            className={`flex-1 py-2.5 text-[13px] font-medium capitalize ${pane === p ? 'text-white' : 'text-zinc-500'}`}
+            style={pane === p ? { boxShadow: `inset 0 -2px 0 ${ACCENT}` } : undefined}>{p}</button>
+        ))}
+      </div>
+
+      <div className="lg:grid lg:grid-cols-[210px_1fr_360px]">
+        <nav className={`${pane === 'components' ? 'block' : 'hidden'} border-r border-white/10 p-3 lg:sticky lg:top-14 lg:block lg:h-[calc(100vh-56px)] lg:overflow-y-auto`}>
           {groups.map(([g, items]) => (
             <div key={g} className="mb-4">
               <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">{g}</p>
@@ -132,8 +140,8 @@ export function Lookbook({ stories, env = 'local', title = 'Lookbook', logo }: L
           ))}
         </nav>
 
-        <main className="relative min-h-[calc(100vh-56px)] bg-[#100e16] [background-image:radial-gradient(#2a2733_1px,transparent_1px)] [background-size:16px_16px]">
-          <div className="sticky top-14 z-20 flex flex-wrap items-center gap-2 px-5 py-3 text-[12px]">
+        <main className={`${pane === 'stage' ? 'block' : 'hidden'} relative min-h-[60vh] bg-[#100e16] [background-image:radial-gradient(#2a2733_1px,transparent_1px)] [background-size:16px_16px] lg:block lg:min-h-[calc(100vh-56px)]`}>
+          <div className="sticky top-14 z-20 flex flex-wrap items-center gap-2 px-3 py-3 text-[12px] sm:px-5">
             <span className="rounded-full bg-[#15131c] px-2.5 py-1 font-medium text-zinc-300 shadow-xs ring-1 ring-white/10">
               Detected: <span className="text-zinc-50">{kind ? kindLabels[kind] : 'looking…'}</span>
             </span>
@@ -143,8 +151,8 @@ export function Lookbook({ stories, env = 'local', title = 'Lookbook', logo }: L
               </span>
             ))}
           </div>
-          {usesScroll && <div className="flex h-[65vh] items-end justify-center pb-6 text-zinc-400">Scroll down to see it ↓</div>}
-          <div className={`flex items-center justify-center p-10 ${usesScroll ? 'min-h-[60vh]' : 'min-h-[calc(100vh-112px)]'}`}>
+          {usesScroll && <div className="flex h-[40vh] items-end justify-center pb-6 text-zinc-400 sm:h-[65vh]">Scroll down to see it ↓</div>}
+          <div className={`flex items-center justify-center p-4 sm:p-10 ${usesScroll ? 'min-h-[50vh]' : 'min-h-[50vh] lg:min-h-[calc(100vh-112px)]'}`}>
             {story && (
               <div className={story.block ? 'w-full max-w-md' : ''}>
                 <Juice key={`${active}-${replay}-${on}-${maxTier}-${force}`} on={on} block={story.block} maxTier={maxTier} force={force}
@@ -154,10 +162,10 @@ export function Lookbook({ stories, env = 'local', title = 'Lookbook', logo }: L
               </div>
             )}
           </div>
-          {usesScroll && <div className="h-[90vh]" />}
+          {usesScroll && <div className="h-[60vh] sm:h-[90vh]" />}
         </main>
 
-        <aside className="sticky top-14 h-[calc(100vh-56px)] overflow-y-auto border-l border-white/10 p-4">
+        <aside className={`${pane === 'behaviours' ? 'block' : 'hidden'} border-l border-white/10 p-4 lg:sticky lg:top-14 lg:block lg:h-[calc(100vh-56px)] lg:overflow-y-auto`}>
           {suggested.length > 0 && (
             <section className="mb-5 rounded-xl bg-[#100e16] p-3 ring-1 ring-white/10">
               <h3 className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-zinc-200">Suggested for {kind && kindLabels[kind].toLowerCase()}</h3>

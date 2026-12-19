@@ -60,10 +60,10 @@ const tiles: { name: string; on: string; round?: boolean; bolt?: boolean; hint: 
 
 function Section({ id, eyebrow, title, children }: { id?: string; eyebrow: string; title: ReactNode; children: ReactNode }) {
   return (
-    <section id={id} className="mx-auto max-w-6xl px-6 py-24">
+    <section id={id} className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
       <Juice on="scroll:reveal" block kind="text">
         <p className="mb-3 font-mono text-[12px] uppercase tracking-[0.18em] text-zinc-500">{eyebrow}</p>
-        <h2 className="mb-10 max-w-2xl text-4xl font-semibold tracking-tight text-white md:text-5xl">{title}</h2>
+        <h2 className="mb-8 max-w-2xl text-3xl font-semibold tracking-tight text-white sm:mb-10 sm:text-4xl md:text-5xl">{title}</h2>
       </Juice>
       {children}
     </section>
@@ -76,26 +76,26 @@ export function Site() {
     <div className="min-h-screen overflow-x-hidden bg-[#000000] font-sans text-zinc-300 antialiased">
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[720px] bg-[radial-gradient(900px_480px_at_80%_10%,rgba(213,37,217,.28),transparent_60%),radial-gradient(700px_400px_at_10%_30%,rgba(255,146,61,.12),transparent_60%)]" />
 
-      <header className="relative z-10 mx-auto flex max-w-6xl items-center gap-6 px-6 py-6">
-        <img src={`${base}juice-logo.png`} alt="Juice" className="h-8 w-auto" />
-        <nav className="ml-auto flex items-center gap-6 text-[14px] font-medium">
+      <header className="relative z-10 mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-3 px-4 py-4 sm:px-6 sm:py-6">
+        <img src={`${base}juice-logo.png`} alt="Juice" className="h-7 w-auto sm:h-8" />
+        <nav className="ml-auto flex flex-wrap items-center justify-end gap-x-4 gap-y-2 text-[13px] font-medium sm:gap-6 sm:text-[14px]">
           <a href="#play" className="hover:text-white">Interactions</a>
-          <a href="#anywhere" className="hover:text-white">Use it anywhere</a>
+          <a href="#anywhere" className="hover:text-white">Anywhere</a>
           <a href={`${base}playground.html`} className="hover:text-white">Playground</a>
           <Juice on="hover:magnetic press:sink" kind="button">
-            <a href="https://github.com/elliot-rylands/juice" className="rounded-lg bg-white px-3.5 py-2 text-[13px] font-semibold text-black">GitHub</a>
+            <a href="https://github.com/elliot-rylands/juice" className="rounded-lg bg-white px-3 py-1.5 text-[13px] font-semibold text-black sm:px-3.5 sm:py-2">GitHub</a>
           </Juice>
         </nav>
       </header>
 
       <main className="relative z-10">
-        <section className="mx-auto grid max-w-6xl items-center gap-12 px-6 pb-20 pt-12 md:grid-cols-[1.2fr_1fr]">
+        <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-16 pt-8 sm:px-6 sm:pb-20 sm:pt-12 md:grid-cols-[1.2fr_1fr]">
           <div>
             <Juice on="enter:rise" block kind="text">
               <span className="inline-flex items-center gap-2 rounded-full bg-white/5 px-3 py-1 text-[12px] font-medium text-zinc-300 ring-1 ring-white/10">
                 <span className="size-1.5 rounded-full" style={{ background: G }} /> Open source · {behaviours.length} behaviours
               </span>
-              <h1 className="mt-6 text-6xl font-semibold leading-[1.02] tracking-[-0.04em] text-white md:text-7xl">
+              <h1 className="mt-5 text-4xl font-semibold leading-[1.05] tracking-[-0.04em] text-white sm:mt-6 sm:text-6xl md:text-7xl">
                 Add <span className="bg-clip-text text-transparent" style={{ backgroundImage: G }}>life</span> to your codebase.
               </h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-zinc-400">
@@ -121,7 +121,7 @@ export function Site() {
         <Section id="play" eyebrow="Interactions" title={<>Go on. Hover, tap, drag and play.</>}>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {tiles.map((t) => (
-              <div key={t.name} className="flex h-44 flex-col items-center justify-center gap-5 rounded-2xl bg-white/[0.03] ring-1 ring-white/10">
+              <div key={t.name} className="flex h-36 flex-col items-center justify-center gap-3 rounded-2xl bg-white/[0.03] px-2 ring-1 ring-white/10 sm:h-44 sm:gap-5">
                 <Juice on={t.on} force kind="icon"><Square round={t.round} bolt={t.bolt} /></Juice>
                 <div className="text-center">
                   <p className="text-[14px] font-medium text-white">{t.name}</p>
@@ -183,10 +183,10 @@ export function Site() {
           </div>
         </Section>
 
-        <section className="mx-auto max-w-6xl px-6 pb-28">
+        <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 sm:pb-28">
           <Juice on="scroll:reveal hover:beam" block kind="card">
-            <div className="relative overflow-hidden rounded-3xl p-12 text-center ring-1 ring-white/10" style={{ background: 'radial-gradient(600px 240px at 50% 0%, rgba(245,54,136,.25), transparent 70%), #100e16' }}>
-              <h2 className="text-4xl font-semibold tracking-tight text-white md:text-5xl">Good code. Better feels.</h2>
+            <div className="relative overflow-hidden rounded-3xl p-6 text-center ring-1 ring-white/10 sm:p-12" style={{ background: 'radial-gradient(600px 240px at 50% 0%, rgba(245,54,136,.25), transparent 70%), #100e16' }}>
+              <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl md:text-5xl">Good code. Better feels.</h2>
               <p className="mx-auto mt-4 max-w-lg text-zinc-400">Free and open source, MIT licensed. Add a little personality to something you shipped this week.</p>
               <div className="mt-8 flex justify-center"><Copy text={NPX} /></div>
             </div>
@@ -195,10 +195,10 @@ export function Site() {
       </main>
 
       <footer className="border-t border-white/10">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-6 py-8 text-[13px] text-zinc-500">
+        <div className="mx-auto flex max-w-6xl flex-col items-start gap-3 px-4 py-6 text-[13px] text-zinc-500 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 sm:px-6 sm:py-8">
           <img src={`${base}juice-box.png`} alt="" className="size-7" />
           <span>Get juicy.</span>
-          <span className="ml-auto">Made by <a className="text-zinc-300 hover:text-white" href="https://elliotrylands.com">Elliot Rylands</a> · <a className="text-zinc-300 hover:text-white" href="https://github.com/elliot-rylands/juice">GitHub</a></span>
+          <span className="sm:ml-auto">Made by <a className="text-zinc-300 hover:text-white" href="https://elliotrylands.com">Elliot Rylands</a> · <a className="text-zinc-300 hover:text-white" href="https://github.com/elliot-rylands/juice">GitHub</a></span>
         </div>
       </footer>
     </div>
@@ -220,7 +220,7 @@ function Step({ n, title, children }: { n: string; title: string; children: Reac
 function Film() {
   const reduced = useReducedMotion()
   return (
-    <section className="mx-auto max-w-6xl px-6 pb-8">
+    <section className="mx-auto max-w-6xl px-4 pb-8 sm:px-6">
       <Juice on="scroll:reveal" block kind="media">
         <video
           src={`${base}juice-film.mp4`}
@@ -231,7 +231,7 @@ function Film() {
           loop
           playsInline
           aria-label="A grey button gets a drop of juice and comes alive, then a whole grid of components follows"
-          className="aspect-video w-full rounded-3xl bg-black ring-1 ring-white/10"
+          className="aspect-video w-full rounded-2xl bg-black ring-1 ring-white/10 sm:rounded-3xl"
         />
       </Juice>
     </section>
