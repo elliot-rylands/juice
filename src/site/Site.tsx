@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useReducedMotion } from 'motion/react'
 import { Juice } from '@/juice'
 import { behaviours } from '@/juice/behaviours'
@@ -31,32 +31,133 @@ function Square({ round, bolt }: { round?: boolean; bolt?: boolean }) {
   return <div className={`size-16 ${round ? 'rounded-full' : 'rounded-2xl'} shadow-[0_10px_30px_-8px_rgba(245,54,136,.55)]`} style={{ background: G }} />
 }
 
-const tiles: { name: string; on: string; round?: boolean; bolt?: boolean; hint: string }[] = [
-  { name: 'Splash', on: 'juice:splash press:pop', hint: 'press' },
-  { name: 'Fizz', on: 'juice:fizz hover:lift', hint: 'hover' },
+const tiles: { name: string; on: string; round?: boolean; bolt?: boolean; hint: 'press' | 'hover' | 'enter' | 'loop' | 'drag'; motion?: string }[] = [
+  { name: 'Splash', on: 'juice:splash press:pop', hint: 'press', motion: 'pop' },
+  { name: 'Fizz', on: 'juice:fizz hover:lift', hint: 'hover', motion: 'lift' },
   { name: 'Draw', on: 'path:draw', bolt: true, hint: 'enter' },
   { name: 'Orbit', on: 'path:orbit', round: true, hint: 'loop' },
   { name: 'Thunder', on: 'juice:thunder press:sink', hint: 'press' },
   { name: 'Liquid', on: 'hover:liquid', hint: 'hover' },
   { name: 'Explode', on: 'press:explode', hint: 'press' },
-  { name: 'Rubber', on: 'drag:rubber', round: true, hint: 'drag' },
+  { name: 'Rubber', on: 'drag:rubber', round: true, hint: 'drag', motion: 'pull' },
   { name: 'Loop', on: 'path:loop', hint: 'hover' },
   { name: 'Drip', on: 'juice:drip', hint: 'hover' },
   { name: 'Boing', on: 'press:boing', hint: 'press' },
   { name: 'Trace', on: 'path:trace', hint: 'hover' },
-  { name: 'Lift', on: 'hover:lift', hint: 'hover' },
-  { name: 'Squish', on: 'press:squish', hint: 'press' },
-  { name: 'Spin', on: 'hover:spin', hint: 'hover' },
-  { name: 'Pop', on: 'press:pop hover:grow', hint: 'press' },
-  { name: 'Tilt', on: 'hover:tilt', hint: 'hover' },
+  { name: 'Lift', on: 'hover:lift', hint: 'hover', motion: 'lift' },
+  { name: 'Squish', on: 'press:squish', hint: 'press', motion: 'squish' },
+  { name: 'Spin', on: 'hover:spin', hint: 'hover', motion: 'spin' },
+  { name: 'Pop', on: 'press:pop hover:grow', hint: 'press', motion: 'pop' },
+  { name: 'Tilt', on: 'hover:tilt', hint: 'hover', motion: 'tilt' },
   { name: 'Ripple', on: 'press:ring', round: true, hint: 'press' },
-  { name: 'Magnetic', on: 'hover:magnetic', hint: 'hover' },
+  { name: 'Magnetic', on: 'hover:magnetic', hint: 'hover', motion: 'magnet' },
   { name: 'Sparkle', on: 'hover:sparkle', hint: 'hover' },
-  { name: 'Glow', on: 'hover:glow loop:float', hint: 'hover' },
-  { name: 'Confetti', on: 'press:confetti press:pop', hint: 'press' },
+  { name: 'Glow', on: 'hover:glow loop:float', hint: 'hover', motion: 'glow' },
+  { name: 'Confetti', on: 'press:confetti press:pop', hint: 'press', motion: 'pop' },
   { name: 'Wiggle', on: 'loop:wiggle press:sink', hint: 'loop' },
-  { name: 'Snap back', on: 'drag:snap', round: true, hint: 'drag' },
+  { name: 'Snap back', on: 'drag:snap', round: true, hint: 'drag', motion: 'pull' },
 ]
+
+function useCoarsePointer() {
+  const [on, setOn] = useState(false)
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px), (hover: none)')
+    const sync = () => setOn(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
+  return on
+}
+
+function poke(el: HTMLElement, hint: string) {
+  const r = el.getBoundingClientRect()
+  const ev = (type: string, x: number, y: number) => new PointerEvent(type, {
+    bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', clientX: x, clientY: y, buttons: type === 'pointerup' ? 0 : 1,
+  })
+  const cx = r.left + r.width / 2
+  const cy = r.top + r.height / 2
+  if (hint === 'press') {
+    el.dispatchEvent(ev('pointerdown', cx, cy))
+    window.setTimeout(() => el.dispatchEvent(ev('pointerup', cx, cy)), 160)
+    return
+  }
+  if (hint === 'drag') {
+    el.dispatchEvent(ev('pointerdown', cx, cy))
+    let i = 0
+    const id = window.setInterval(() => {
+      i += 1
+      const x = cx + i * 5
+      el.dispatchEvent(ev('pointermove', x, cy))
+      if (i >= 8) {
+        window.clearInterval(id)
+        el.dispatchEvent(ev('pointerup', x, cy))
+      }
+    }, 28)
+    return
+  }
+  el.dispatchEvent(ev('pointerenter', cx, cy))
+  el.dispatchEvent(ev('pointerover', cx - 16, cy + 8))
+  let i = 0
+  const id = window.setInterval(() => {
+    i += 1
+    el.dispatchEvent(ev('pointermove', cx + Math.sin(i) * 18, cy + Math.cos(i) * 12))
+    if (i >= 8) window.clearInterval(id)
+  }, 70)
+  window.setTimeout(() => {
+    el.dispatchEvent(ev('pointerleave', cx, cy))
+    el.dispatchEvent(ev('pointerout', cx, cy))
+  }, 1100)
+}
+
+function DemoTile({ tile, index, auto }: { tile: (typeof tiles)[number]; index: number; auto: boolean }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const reduced = !!useReducedMotion()
+  const [replay, setReplay] = useState(0)
+  const [playing, setPlaying] = useState(false)
+  useEffect(() => {
+    if (!auto || reduced) return
+    const root = ref.current
+    if (!root) return
+    let timer = 0
+    let gone = false
+    let seen = false
+    const io = new IntersectionObserver((entries) => { seen = entries.some((e) => e.isIntersecting) }, { threshold: 0.45 })
+    io.observe(root)
+    const tick = () => {
+      if (gone) return
+      if (seen) {
+        if (tile.hint === 'enter') setReplay((n) => n + 1)
+        else {
+          const el = root.querySelector('[data-juice]') as HTMLElement | null
+          const inner = el?.firstElementChild instanceof HTMLElement ? el.firstElementChild : el
+          const target = tile.hint === 'press' || tile.hint === 'drag' ? inner : el
+          if (target) poke(target, tile.hint)
+        }
+        if (tile.motion) {
+          setPlaying(true)
+          window.setTimeout(() => { if (!gone) setPlaying(false) }, 1100)
+        }
+      }
+      timer = window.setTimeout(tick, 3200)
+    }
+    timer = window.setTimeout(tick, 500 + (index % 8) * 220)
+    return () => { gone = true; window.clearTimeout(timer); io.disconnect() }
+  }, [auto, reduced, index, tile.hint, tile.motion])
+  return (
+    <div ref={ref} className="flex h-36 flex-col items-center justify-center gap-3 rounded-2xl bg-white/[0.03] px-2 ring-1 ring-white/10 sm:h-44 sm:gap-5">
+      <Juice key={replay} on={tile.on} force kind="icon">
+        <span className={playing && tile.motion ? `juice-auto juice-auto-${tile.motion}` : undefined}>
+          <Square round={tile.round} bolt={tile.bolt} />
+        </span>
+      </Juice>
+      <div className="text-center">
+        <p className="text-[14px] font-medium text-white">{tile.name}</p>
+        <p className="font-mono text-[11px] text-zinc-500">{tile.on.split(' ')[0]}</p>
+      </div>
+    </div>
+  )
+}
 
 function Section({ id, eyebrow, title, children }: { id?: string; eyebrow: string; title: ReactNode; children: ReactNode }) {
   return (
@@ -72,6 +173,7 @@ function Section({ id, eyebrow, title, children }: { id?: string; eyebrow: strin
 
 export function Site() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const coarse = useCoarsePointer()
   const counts = ['hover', 'press', 'scroll', 'enter', 'text'].map((c) => [c, behaviours.filter((b) => b.category === c).length] as const)
   const closeMenu = () => setMenuOpen(false)
   const links = [
@@ -88,11 +190,30 @@ export function Site() {
   }, [menuOpen])
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#000000] font-sans text-zinc-300 antialiased">
+    <div id="top" className="min-h-screen overflow-x-clip bg-[#000000] font-sans text-zinc-300 antialiased">
+      <style>{`
+        @keyframes juice-lift { 0%,100% { transform: none } 35%,70% { transform: translateY(-10px) } }
+        @keyframes juice-spin { 0%,100% { transform: none } 55% { transform: rotate(90deg) } }
+        @keyframes juice-pop { 0%,100% { transform: none } 30% { transform: scale(0.86) } 60% { transform: scale(1.08) } }
+        @keyframes juice-squish { 0%,100% { transform: none } 40% { transform: scaleX(1.2) scaleY(0.8) } 70% { transform: scaleX(0.95) scaleY(1.06) } }
+        @keyframes juice-tilt { 0%,100% { transform: none } 50% { transform: perspective(500px) rotateX(10deg) rotateY(-14deg) } }
+        @keyframes juice-magnet { 0%,100% { transform: none } 50% { transform: translate(12px, -8px) } }
+        @keyframes juice-glow { 0%,100% { filter: none } 40%,70% { filter: drop-shadow(0 0 14px #F53688) } }
+        @keyframes juice-pull { 0%,100% { transform: none } 40% { transform: translateX(26px) scaleX(1.18) } 70% { transform: translateX(2px) } }
+        .juice-auto { display: inline-flex; }
+        .juice-auto-lift { animation: juice-lift 1.1s ease }
+        .juice-auto-spin { animation: juice-spin 1.1s cubic-bezier(.2,.8,.2,1) }
+        .juice-auto-pop { animation: juice-pop 0.7s cubic-bezier(.2,.8,.2,1) }
+        .juice-auto-squish { animation: juice-squish 0.7s ease }
+        .juice-auto-tilt { animation: juice-tilt 1.2s ease }
+        .juice-auto-magnet { animation: juice-magnet 1.1s ease }
+        .juice-auto-glow { animation: juice-glow 1.2s ease }
+        .juice-auto-pull { animation: juice-pull 1s cubic-bezier(.2,.8,.2,1) }
+      `}</style>
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[720px] bg-[radial-gradient(900px_480px_at_80%_10%,rgba(213,37,217,.28),transparent_60%),radial-gradient(700px_400px_at_10%_30%,rgba(255,146,61,.12),transparent_60%)]" />
 
-      <header className="relative z-30 mx-auto max-w-6xl px-4 py-3 sm:px-6 sm:py-6">
-        <div className="flex items-center gap-3">
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-black/90 backdrop-blur md:static md:border-0 md:bg-transparent md:backdrop-blur-none">
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-6 md:py-6">
           <img src={`${base}juice-logo.png`} alt="Juice" className="h-7 w-auto sm:h-8" />
           <nav className="ml-auto hidden items-center gap-6 text-[14px] font-medium md:flex" aria-label="Primary">
             {links.map((l) => (
@@ -114,13 +235,15 @@ export function Site() {
           </button>
         </div>
         {menuOpen && (
-          <nav id="site-menu" aria-label="Primary" className="mt-3 flex flex-col overflow-hidden rounded-2xl bg-[#100e16] ring-1 ring-white/10 md:hidden">
-            {links.map((l) => (
-              <a key={l.href} href={l.href} onClick={closeMenu} className="flex min-h-12 items-center border-b border-white/10 px-4 text-[16px] font-medium text-white active:bg-white/5">
-                {l.label}
-              </a>
-            ))}
-            <a href="https://github.com/elliot-rylands/juice" className="m-3 flex min-h-12 items-center justify-center rounded-xl bg-white text-[15px] font-semibold text-black">GitHub</a>
+          <nav id="site-menu" aria-label="Primary" className="mx-auto mt-1 flex max-w-6xl flex-col overflow-hidden px-4 pb-3 sm:px-6 md:hidden">
+            <div className="overflow-hidden rounded-2xl bg-[#100e16] ring-1 ring-white/10">
+              {links.map((l) => (
+                <a key={l.href} href={l.href} onClick={closeMenu} className="flex min-h-12 items-center border-b border-white/10 px-4 text-[16px] font-medium text-white active:bg-white/5">
+                  {l.label}
+                </a>
+              ))}
+              <a href="https://github.com/elliot-rylands/juice" className="m-3 flex min-h-12 items-center justify-center rounded-xl bg-white text-[15px] font-semibold text-black">GitHub</a>
+            </div>
           </nav>
         )}
       </header>
@@ -155,17 +278,9 @@ export function Site() {
 
         <Film />
 
-        <Section id="play" eyebrow="Interactions" title={<>Go on. Hover, tap, drag and play.</>}>
+        <Section id="play" eyebrow="Interactions" title={coarse ? <>They play themselves.</> : <>Go on. Hover, tap, drag and play.</>}>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {tiles.map((t) => (
-              <div key={t.name} className="flex h-36 flex-col items-center justify-center gap-3 rounded-2xl bg-white/[0.03] px-2 ring-1 ring-white/10 sm:h-44 sm:gap-5">
-                <Juice on={t.on} force kind="icon"><Square round={t.round} bolt={t.bolt} /></Juice>
-                <div className="text-center">
-                  <p className="text-[14px] font-medium text-white">{t.name}</p>
-                  <p className="font-mono text-[11px] text-zinc-500">{t.on.split(' ')[0]}</p>
-                </div>
-              </div>
-            ))}
+            {tiles.map((t, i) => <DemoTile key={t.name} tile={t} index={i} auto={coarse} />)}
           </div>
           <p className="mt-6 font-mono text-[13px] text-zinc-500">// A little interaction goes a long way. {counts.map(([c, n]) => `${n} ${c}`).join(' · ')} and more in the <a className="text-zinc-300 underline decoration-white/20 underline-offset-4" href={`${base}playground.html`}>playground</a>.</p>
         </Section>
