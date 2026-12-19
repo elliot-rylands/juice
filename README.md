@@ -1,4 +1,4 @@
-<img src=".github/preview.gif" width="100%" alt="Juice: add life to your codebase">
+<video src=".github/juice-film.mp4" width="100%" controls autoplay loop muted playsinline></video>
 
 **Add life to your codebase.** Juice is an open-source toolkit for adding delightful interactions and behaviours to existing interfaces: 101 of them, for the components you **already have**, in React or on any website (WordPress, Webflow, Framer, Shopify, plain HTML). Wrap a component, say what it should do, and Juice works out the rest.
 
@@ -6,7 +6,7 @@
 
 **[juice-dev-kappa.vercel.app](https://juice-dev-kappa.vercel.app)** · [Playground](https://juice-dev-kappa.vercel.app/playground.html)
 
-https://github.com/user-attachments/assets/2acb4a70-3e48-4ac3-8996-f4fe8a94055b
+<video src=".github/juice-film.mp4" width="100%" controls autoplay loop muted playsinline></video>
 
 ```bash
 npx juice-dev init
