@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { useReducedMotion } from 'motion/react'
 import { Juice } from '@/juice'
 import { behaviours } from '@/juice/behaviours'
 import { CollectorCard } from '../demo/components'
@@ -57,7 +58,7 @@ function Section({ id, eyebrow, title, children }: { id?: string; eyebrow: strin
 export function Site() {
   const counts = ['hover', 'press', 'scroll', 'enter', 'text'].map((c) => [c, behaviours.filter((b) => b.category === c).length] as const)
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#0B0A10] font-sans text-zinc-300 antialiased">
+    <div className="min-h-screen overflow-x-hidden bg-[#000000] font-sans text-zinc-300 antialiased">
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[720px] bg-[radial-gradient(900px_480px_at_80%_10%,rgba(213,37,217,.28),transparent_60%),radial-gradient(700px_400px_at_10%_30%,rgba(255,146,61,.12),transparent_60%)]" />
 
       <header className="relative z-10 mx-auto flex max-w-6xl items-center gap-6 px-6 py-6">
@@ -99,6 +100,8 @@ export function Site() {
             </Juice>
           </div>
         </section>
+
+        <Film />
 
         <Section id="play" eyebrow="Interactions" title={<>Go on. Hover, tap and play.</>}>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -176,7 +179,7 @@ export function Site() {
 
       <footer className="border-t border-white/10">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-6 py-8 text-[13px] text-zinc-500">
-          <img src={`${base}favicon.png`} alt="" className="size-6" />
+          <img src={`${base}juice-box.png`} alt="" className="size-7" />
           <span>Get juicy.</span>
           <span className="ml-auto">Made by <a className="text-zinc-300 hover:text-white" href="https://elliotrylands.com">Elliot Rylands</a> · <a className="text-zinc-300 hover:text-white" href="https://github.com/elliot-rylands/juice">GitHub</a></span>
         </div>
@@ -194,5 +197,26 @@ function Step({ n, title, children }: { n: string; title: string; children: Reac
         {children}
       </div>
     </Juice>
+  )
+}
+
+function Film() {
+  const reduced = useReducedMotion()
+  return (
+    <section className="mx-auto max-w-6xl px-6 pb-8">
+      <Juice on="scroll:reveal" block kind="media">
+        <video
+          src={`${base}juice-film.mp4`}
+          poster={`${base}juice-film-poster.jpg`}
+          autoPlay={!reduced}
+          controls={!!reduced}
+          muted
+          loop
+          playsInline
+          aria-label="A grey button gets a drop of juice and comes alive, then a whole grid of components follows"
+          className="aspect-video w-full rounded-3xl bg-black ring-1 ring-white/10"
+        />
+      </Juice>
+    </section>
   )
 }

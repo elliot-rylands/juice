@@ -90,9 +90,9 @@ export function Lookbook({ stories, env = 'local', title = 'Lookbook', logo }: L
   const suggested = kind ? suggestions[kind].filter((id) => behaviourMap[id] && !judge(behaviourMap[id], env2)) : []
 
   return (
-    <div className="min-h-screen bg-[#0B0A10] font-sans text-[14px] text-zinc-50 antialiased">
+    <div className="min-h-screen bg-[#000000] font-sans text-[14px] text-zinc-50 antialiased">
       {usesScroll && <ScrollProgress />}
-      <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-white/10 bg-[#0B0A10]/85 px-5 backdrop-blur">
+      <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-white/10 bg-[#000000]/85 px-5 backdrop-blur">
         {logo ?? (<><span className="grid size-7 place-items-center rounded-lg text-[13px] font-bold text-white" style={{ background: GRADIENT }}>J</span><span className="font-semibold">Juice</span></>)}
         <span className="text-zinc-400">/</span>
         <span className="text-zinc-400">{title}</span>

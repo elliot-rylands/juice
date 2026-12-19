@@ -33,7 +33,7 @@ export const distances = {
 
 /** Juice brand colours. Swap for yours: effects read --juice-accent and --juice-glow first. */
 export const colors = {
-  blackcurrant: '#0B0A10',
+  blackcurrant: '#000000',
   dragonfruit: '#D525D9',
   guava: '#F53688',
   tangerine: '#FF923D',
