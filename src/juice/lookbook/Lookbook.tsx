@@ -46,6 +46,7 @@ export function Lookbook({ stories, env = 'local', title = 'Lookbook', logo }: L
   const [force, setForce] = useState(false)
   const [replay, setReplay] = useState(0)
   const [copied, setCopied] = useState(false)
+  const [lang, setLang] = useState<'react' | 'html'>('react')
   const [kind, setKind] = useState<Kind | null>(null)
   const [skipped, setSkipped] = useState<Skipped[]>([])
   const reduced = !!useReducedMotion()
@@ -74,8 +75,9 @@ export function Lookbook({ stories, env = 'local', title = 'Lookbook', logo }: L
     return `<Juice ${attrs}>\n${inner.split('\n').map((l) => '  ' + l).join('\n')}\n</Juice>`
   }, [story, on, maxTier, force])
 
+  const html = `<!-- Any website: add the script once -->\n<script src="https://cdn.jsdelivr.net/gh/elliot-rylands/juice@main/cdn/juice.min.js" defer></script>\n\n<div data-juice="${on}"${maxTier !== 'bold' ? ` data-juice-tier="${maxTier}"` : ''}${force ? ' data-juice-force' : ''}>…</div>\n\n<!-- Or as classes (WordPress, site builders) -->\n<div class="${picked.map((id) => 'juice-' + id.replace(':', '-')).join(' ')}">…</div>`
   const copy = async () => {
-    await navigator.clipboard.writeText(`import { Juice } from '@/juice'\n\n${snippet}`)
+    await navigator.clipboard.writeText(lang === 'react' ? `import { Juice } from '@/juice'\n\n${snippet}` : html)
     setCopied(true)
     setTimeout(() => setCopied(false), 1400)
   }
@@ -180,10 +182,14 @@ export function Lookbook({ stories, env = 'local', title = 'Lookbook', logo }: L
 
           <div className="mt-6">
             <div className="mb-1.5 flex items-center justify-between">
-              <h3 className="text-[12px] font-semibold uppercase tracking-wider text-zinc-200">Code</h3>
+              <div className="flex items-center gap-1">
+                {(['react', 'html'] as const).map((l) => (
+                  <button key={l} onClick={() => setLang(l)} className={`rounded-md px-2 py-0.5 text-[12px] font-semibold ${lang === l ? 'bg-white text-black' : 'text-zinc-400 hover:bg-white/5'}`}>{l === 'react' ? 'React' : 'HTML / any site'}</button>
+                ))}
+              </div>
               <button onClick={copy} className="rounded-md px-2 py-0.5 text-[12px] font-medium hover:bg-white/5" style={{ color: ACCENT }}>{copied ? 'Copied' : 'Copy'}</button>
             </div>
-            <pre className="overflow-x-auto rounded-xl bg-black/60 p-3 ring-1 ring-white/10 font-mono text-[12px] leading-relaxed text-zinc-100">{snippet}</pre>
+            <pre className="overflow-x-auto rounded-xl bg-black/60 p-3 ring-1 ring-white/10 font-mono text-[12px] leading-relaxed text-zinc-100">{lang === 'react' ? snippet : html}</pre>
             <p className="mt-2 text-[12px] leading-relaxed text-zinc-400">
               Juice skips what does not fit this element, hover effects on touch screens, and movement for people who prefer reduced motion.
             </p>

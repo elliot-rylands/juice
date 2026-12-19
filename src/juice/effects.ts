@@ -1,22 +1,24 @@
 // DOM effects for behaviours that need more than motion props:
 // overlays (shine, spotlight, holo), particles (sparkle, confetti), text and stagger.
 // Every effect returns a cleanup so nothing leaks when behaviours change.
-import { animate, stagger } from 'motion/react'
+import { animate, stagger } from 'motion'
 import { colors, springs } from './tokens'
 
 export type Cleanup = () => void
 export type Effect = (wrapper: HTMLElement) => Cleanup
 
-const accent = (el: HTMLElement) => getComputedStyle(el).getPropertyValue('--juice-accent').trim() || colors.guava
-const child = (w: HTMLElement) => (w.firstElementChild as HTMLElement | null) ?? w
+export const accent = (el: HTMLElement) => getComputedStyle(el).getPropertyValue('--juice-accent').trim() || colors.guava
+/** The element a behaviour acts on: the wrapped child in React, the element itself in plain HTML. */
+export const child = (w: HTMLElement) => (w.hasAttribute('data-juice-self') ? w : ((w.firstElementChild as HTMLElement | null) ?? w))
+export const relative = (w: HTMLElement) => { if (getComputedStyle(w).position === 'static') w.style.position = 'relative' }
 
-function on<K extends keyof HTMLElementEventMap>(el: HTMLElement, type: K, fn: (e: HTMLElementEventMap[K]) => void) {
+export function on<K extends keyof HTMLElementEventMap>(el: HTMLElement, type: K, fn: (e: HTMLElementEventMap[K]) => void) {
   el.addEventListener(type, fn as EventListener)
   return () => el.removeEventListener(type, fn as EventListener)
 }
 
 /** A clipped layer that sits over the wrapped element and copies its corner radius. */
-function overlay(w: HTMLElement, z = 2) {
+export function overlay(w: HTMLElement, z = 2) {
   const c = child(w)
   const layer = document.createElement('div')
   layer.setAttribute('aria-hidden', 'true')
@@ -24,21 +26,21 @@ function overlay(w: HTMLElement, z = 2) {
     position: 'absolute', inset: '0', pointerEvents: 'none', overflow: 'hidden', zIndex: String(z),
     borderRadius: getComputedStyle(c).borderRadius,
   })
-  w.style.position ||= 'relative'
+  relative(w)
   w.appendChild(layer)
   return layer
 }
 
-const particleLayer = (w: HTMLElement) => {
+export const particleLayer = (w: HTMLElement) => {
   const layer = document.createElement('div')
   layer.setAttribute('aria-hidden', 'true')
   Object.assign(layer.style, { position: 'absolute', inset: '0', pointerEvents: 'none', overflow: 'visible', zIndex: '3' })
-  w.style.position ||= 'relative'
+  relative(w)
   w.appendChild(layer)
   return layer
 }
 
-const local = (w: HTMLElement, e: PointerEvent | MouseEvent) => {
+export const local = (w: HTMLElement, e: PointerEvent | MouseEvent) => {
   const r = w.getBoundingClientRect()
   return { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height }
 }
@@ -112,7 +114,7 @@ export const borderBeam: Effect = (w) => {
     background: `conic-gradient(from 0deg, transparent 0 65%, ${colors.dragonfruit}, ${colors.guava}, ${colors.tangerine}, ${colors.lemon}, transparent 92%)`,
   })
   ring.appendChild(spin)
-  w.style.position ||= 'relative'
+  relative(w)
   w.appendChild(ring)
   const loop = animate(spin, { rotate: [0, 360] }, { duration: 2.4, ease: 'linear', repeat: Infinity })
   const enter = on(w, 'pointerenter', () => (ring.style.opacity = '1'))
@@ -127,7 +129,7 @@ export const underline: Effect = (w) => {
     position: 'absolute', left: '0', right: '0', bottom: '-2px', height: '2px', borderRadius: '2px',
     background: accent(w), transform: 'scaleX(0)', transformOrigin: 'left', pointerEvents: 'none',
   })
-  w.style.position ||= 'relative'
+  relative(w)
   w.appendChild(line)
   const enter = on(w, 'pointerenter', () => { line.style.transformOrigin = 'left'; animate(line, { transform: 'scaleX(1)' }, { duration: 0.3, ease: [0.2, 0, 0, 1] }) })
   const leave = on(w, 'pointerleave', () => { line.style.transformOrigin = 'right'; animate(line, { transform: 'scaleX(0)' }, { duration: 0.25 }) })
@@ -222,7 +224,7 @@ export const pulseRing: Effect = (w) => {
       position: 'absolute', inset: '0', borderRadius: getComputedStyle(c).borderRadius, pointerEvents: 'none',
       boxShadow: `0 0 0 2px ${accent(w)}`,
     })
-    w.style.position ||= 'relative'
+    relative(w)
     w.appendChild(ring)
     animate(ring, { scale: [1, 1.25], opacity: [0.9, 0] }, { duration: 0.55, ease: [0.2, 0, 0, 1] }).then(() => ring.remove())
   })
@@ -300,7 +302,7 @@ export const hoverSiblings: Effect = (w) => {
 
 // ------------------------------------------------------------------ text
 
-function textNodes(root: HTMLElement) {
+export function textNodes(root: HTMLElement) {
   const out: Text[] = []
   const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode: (n) => (n.textContent?.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
@@ -310,7 +312,7 @@ function textNodes(root: HTMLElement) {
 }
 
 /** Swap text for letter spans, with a restore function. */
-function splitLetters(root: HTMLElement) {
+export function splitLetters(root: HTMLElement) {
   const made: { node: Text; wrap: HTMLSpanElement }[] = []
   const letters: HTMLSpanElement[] = []
   for (const node of textNodes(root)) {

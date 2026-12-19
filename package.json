@@ -1,6 +1,6 @@
 {
   "name": "juice-dev",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "An open-source toolkit for adding delightful interactions and behaviours to existing interfaces. Add life to your codebase.",
   "type": "module",
   "license": "MIT",
@@ -15,14 +15,16 @@
   "files": [
     "cli",
     "src/juice",
+    "cdn",
     "README.md",
     "LICENSE"
   ],
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build --config vite.cdn.config.ts && vite build && cp cdn/*.js dist/ && cp integrations/wordpress/juice.zip dist/juice-wordpress.zip",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:cdn": "vite build --config vite.cdn.config.ts"
   },
   "dependencies": {},
   "devDependencies": {
@@ -67,5 +69,8 @@
   },
   "publishConfig": {
     "access": "public"
-  }
+  },
+  "main": "cdn/juice.esm.js",
+  "unpkg": "cdn/juice.min.js",
+  "jsdelivr": "cdn/juice.min.js"
 }

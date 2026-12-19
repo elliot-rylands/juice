@@ -162,3 +162,20 @@ export function FeatureGrid() {
     </div>
   )
 }
+
+export function Bolt() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-20" fill="none" stroke="#FFD43B" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round">
+      <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" fill="rgb(255 212 59 / .15)" />
+    </svg>
+  )
+}
+
+export function Progress() {
+  return (
+    <div className="w-[340px]">
+      <div className="mb-2 flex justify-between text-sm font-medium text-zinc-300"><span>Uploading</span><span>68%</span></div>
+      <div className="h-4 overflow-hidden rounded-full bg-white/10"><div className="relative h-full w-[68%] overflow-hidden rounded-full bg-gradient-to-r from-amber-300 via-orange-400 to-fuchsia-500" /></div>
+    </div>
+  )
+}

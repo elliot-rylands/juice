@@ -18,7 +18,7 @@ const MEDIA_TAGS = new Set(['IMG', 'PICTURE', 'VIDEO', 'CANVAS', 'IFRAME'])
 
 /** Look at the first element inside a Juice wrapper and decide what it is. */
 export function detectKind(wrapper: HTMLElement | null): Kind {
-  const el = wrapper?.firstElementChild as HTMLElement | null
+  const el = (wrapper?.hasAttribute('data-juice-self') ? wrapper : wrapper?.firstElementChild) as HTMLElement | null
   if (!el) return 'block'
   const tag = el.tagName
   const role = el.getAttribute('role')

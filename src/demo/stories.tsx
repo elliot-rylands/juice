@@ -1,6 +1,6 @@
 import type { Story } from '@/juice/lookbook/Lookbook'
 import {
-  AvatarGroup, Badge, Button, CollectorCard, FeatureCard, FeatureGrid, Headline, IconButton, Input, Photo, PricingCard, Stat, TextLink, Toast, Toggle,
+  AvatarGroup, Badge, Bolt, Button, Progress, CollectorCard, FeatureCard, FeatureGrid, Headline, IconButton, Input, Photo, PricingCard, Stat, TextLink, Toast, Toggle,
 } from './components'
 
 export const stories: Story[] = [
@@ -18,6 +18,8 @@ export const stories: Story[] = [
   { group: 'Content', name: 'Feature grid', render: () => <FeatureGrid />, code: '<FeatureGrid />' },
   { group: 'Content', name: 'Badge', render: () => <Badge>New</Badge>, code: '<Badge>New</Badge>' },
   { group: 'Content', name: 'Avatar group', render: () => <AvatarGroup />, code: '<AvatarGroup />' },
+  { group: 'Graphics', name: 'Lightning (SVG)', render: () => <Bolt />, code: '<Bolt />' },
+  { group: 'Feedback', name: 'Progress bar', render: () => <Progress />, code: '<Progress />' },
   { group: 'Feedback', name: 'Toast', render: () => <Toast />, code: '<Toast />' },
   { group: 'Forms', name: 'Input', render: () => <Input />, code: '<Input />' },
 ]

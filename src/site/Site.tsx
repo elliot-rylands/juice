@@ -24,11 +24,26 @@ function Copy({ text, label }: { text: string; label?: string }) {
   )
 }
 
-function Square({ round }: { round?: boolean }) {
+function Square({ round, bolt }: { round?: boolean; bolt?: boolean }) {
+  if (bolt) return (
+    <svg viewBox="0 0 24 24" className="size-16" fill="none" stroke="#FFD43B" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" fill="rgb(255 212 59 / .18)" /></svg>
+  )
   return <div className={`size-16 ${round ? 'rounded-full' : 'rounded-2xl'} shadow-[0_10px_30px_-8px_rgba(245,54,136,.55)]`} style={{ background: G }} />
 }
 
-const tiles: { name: string; on: string; round?: boolean; hint: string }[] = [
+const tiles: { name: string; on: string; round?: boolean; bolt?: boolean; hint: string }[] = [
+  { name: 'Splash', on: 'juice:splash press:pop', hint: 'press' },
+  { name: 'Fizz', on: 'juice:fizz hover:lift', hint: 'hover' },
+  { name: 'Draw', on: 'path:draw', bolt: true, hint: 'enter' },
+  { name: 'Orbit', on: 'path:orbit', round: true, hint: 'loop' },
+  { name: 'Thunder', on: 'juice:thunder press:sink', hint: 'press' },
+  { name: 'Liquid', on: 'hover:liquid', hint: 'hover' },
+  { name: 'Explode', on: 'press:explode', hint: 'press' },
+  { name: 'Rubber', on: 'drag:rubber', round: true, hint: 'drag' },
+  { name: 'Loop', on: 'path:loop', hint: 'hover' },
+  { name: 'Drip', on: 'juice:drip', hint: 'hover' },
+  { name: 'Boing', on: 'press:boing', hint: 'press' },
+  { name: 'Trace', on: 'path:trace', hint: 'hover' },
   { name: 'Lift', on: 'hover:lift', hint: 'hover' },
   { name: 'Squish', on: 'press:squish', hint: 'press' },
   { name: 'Spin', on: 'hover:spin', hint: 'hover' },
@@ -65,7 +80,7 @@ export function Site() {
         <img src={`${base}juice-logo.png`} alt="Juice" className="h-8 w-auto" />
         <nav className="ml-auto flex items-center gap-6 text-[14px] font-medium">
           <a href="#play" className="hover:text-white">Interactions</a>
-          <a href="#start" className="hover:text-white">Get started</a>
+          <a href="#anywhere" className="hover:text-white">Use it anywhere</a>
           <a href={`${base}playground.html`} className="hover:text-white">Playground</a>
           <Juice on="hover:magnetic press:sink" kind="button">
             <a href="https://github.com/elliot-rylands/juice" className="rounded-lg bg-white px-3.5 py-2 text-[13px] font-semibold text-black">GitHub</a>
@@ -103,11 +118,11 @@ export function Site() {
 
         <Film />
 
-        <Section id="play" eyebrow="Interactions" title={<>Go on. Hover, tap and play.</>}>
+        <Section id="play" eyebrow="Interactions" title={<>Go on. Hover, tap, drag and play.</>}>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {tiles.map((t) => (
               <div key={t.name} className="flex h-44 flex-col items-center justify-center gap-5 rounded-2xl bg-white/[0.03] ring-1 ring-white/10">
-                <Juice on={t.on} force kind="icon"><Square round={t.round} /></Juice>
+                <Juice on={t.on} force kind="icon"><Square round={t.round} bolt={t.bolt} /></Juice>
                 <div className="text-center">
                   <p className="text-[14px] font-medium text-white">{t.name}</p>
                   <p className="font-mono text-[11px] text-zinc-500">{t.on.split(' ')[0]}</p>
@@ -135,7 +150,9 @@ export function Site() {
           </div>
         </Section>
 
-        <Section id="start" eyebrow="Get started" title="One line in your terminal.">
+        <Anywhere />
+
+        <Section id="start" eyebrow="React and Next.js" title="One line in your terminal.">
           <div className="grid gap-3 md:grid-cols-3">
             <Step n="1" title="What you need">
               <ul className="space-y-1.5 text-zinc-400">
@@ -218,5 +235,54 @@ function Film() {
         />
       </Juice>
     </section>
+  )
+}
+
+const CDN = '<script src="https://cdn.jsdelivr.net/gh/elliot-rylands/juice@main/cdn/juice.min.js" defer></script>'
+const platforms: { id: string; name: string; steps: ReactNode[]; code: string }[] = [
+  { id: 'html', name: 'Any website', steps: ['Add the script once, before </body>.', 'Add data-juice to anything. That is it.'],
+    code: `${CDN}\n\n<button data-juice="hover:lift juice:splash">Book now</button>\n<div data-juice="hover:holo hover:sparkle">…</div>` },
+  { id: 'wordpress', name: 'WordPress', steps: [<>Install the <a className="text-white underline decoration-white/30 underline-offset-4" href={`${base}juice-wordpress.zip`}>Juice plugin</a> (Plugins › Add New › Upload).</>, 'Select any block, open Advanced › Additional CSS class(es), and add Juice classes.'],
+    code: `juice-hover-lift juice-juice-splash\n\n/* Any behaviour works as a class: juice-{category}-{name}\n   hover:tilt  ->  juice-hover-tilt\n   path:draw   ->  juice-path-draw */` },
+  { id: 'webflow', name: 'Webflow', steps: ['Site settings › Custom code › Footer code: paste the script.', 'Element settings › Custom attributes: name data-juice, value your behaviours. Publish.'],
+    code: `${CDN}\n\nName:  data-juice\nValue: hover:tilt hover:spotlight` },
+  { id: 'framer', name: 'Framer', steps: ['Assets › Code › New file › Override. Paste Juice.tsx from the repo.', 'Select a layer and pick withSplash, withHolo, withLiquid and more from Code Overrides.'],
+    code: `import { juice } from "./Juice"\n\nexport const withSplash = juice("hover:lift juice:splash")\nexport const withMine = juice("path:trace hover:tilt")` },
+  { id: 'shopify', name: 'Shopify, Squarespace, Wix', steps: ['Paste the script into your theme or site-wide footer code injection.', 'Add data-juice attributes, or juice- classes wherever the builder lets you.'],
+    code: `${CDN}\n\n<a class="button juice-hover-magnetic juice-juice-fizz">Add to cart</a>` },
+  { id: 'react', name: 'React and Next.js', steps: ['Run one line in your project.', 'Wrap any component. The Lookbook opens at /juice.'],
+    code: `npx juice-dev init\n\n<Juice on="hover:lift juice:splash">\n  <Button>Book now</Button>\n</Juice>` },
+]
+
+function Anywhere() {
+  const [tab, setTab] = useState('html')
+  const p = platforms.find((x) => x.id === tab)!
+  return (
+    <Section id="anywhere" eyebrow="Use it anywhere" title="One script. Any website.">
+      <div className="mb-4 flex flex-wrap gap-2">
+        {platforms.map((x) => (
+          <button key={x.id} onClick={() => setTab(x.id)}
+            className={`rounded-full px-4 py-2 text-[14px] font-medium ring-1 transition-colors ${tab === x.id ? 'text-black ring-transparent' : 'text-zinc-300 ring-white/10 hover:bg-white/5'}`}
+            style={tab === x.id ? { background: G } : undefined}>{x.name}</button>
+        ))}
+      </div>
+      <div className="grid gap-3 md:grid-cols-[1fr_1.3fr]">
+        <div className="rounded-2xl bg-white/[0.03] p-6 ring-1 ring-white/10">
+          <ol className="space-y-4">
+            {p.steps.map((st, i) => (
+              <li key={i} className="flex gap-3 text-zinc-300">
+                <span className="grid size-7 shrink-0 place-items-center rounded-lg font-mono text-[12px] font-semibold text-black" style={{ background: G }}>{i + 1}</span>
+                <span className="pt-0.5 leading-relaxed">{st}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-6 text-[13px] leading-relaxed text-zinc-500">Same smart rules everywhere: it reads each element, skips what does not fit, switches hover off on touch screens and movement off for reduced motion. No build step, about 43 KB gzipped.</p>
+        </div>
+        <div className="relative">
+          <pre className="h-full overflow-x-auto rounded-2xl bg-black/60 p-5 font-mono text-[13px] leading-relaxed text-zinc-200 ring-1 ring-white/10">{p.code}</pre>
+          <div className="absolute right-3 top-3"><Copy text={p.code} label="" /></div>
+        </div>
+      </div>
+    </Section>
   )
 }
