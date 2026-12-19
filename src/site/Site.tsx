@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useReducedMotion } from 'motion/react'
 import { Juice } from '@/juice'
 import { behaviours } from '@/juice/behaviours'
@@ -71,21 +71,58 @@ function Section({ id, eyebrow, title, children }: { id?: string; eyebrow: strin
 }
 
 export function Site() {
+  const [menuOpen, setMenuOpen] = useState(false)
   const counts = ['hover', 'press', 'scroll', 'enter', 'text'].map((c) => [c, behaviours.filter((b) => b.category === c).length] as const)
+  const closeMenu = () => setMenuOpen(false)
+  const links = [
+    { href: '#play', label: 'Interactions' },
+    { href: '#anywhere', label: 'Anywhere' },
+    { href: `${base}playground.html`, label: 'Playground' },
+  ]
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [menuOpen])
+
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#000000] font-sans text-zinc-300 antialiased">
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[720px] bg-[radial-gradient(900px_480px_at_80%_10%,rgba(213,37,217,.28),transparent_60%),radial-gradient(700px_400px_at_10%_30%,rgba(255,146,61,.12),transparent_60%)]" />
 
-      <header className="relative z-10 mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-3 px-4 py-4 sm:px-6 sm:py-6">
-        <img src={`${base}juice-logo.png`} alt="Juice" className="h-7 w-auto sm:h-8" />
-        <nav className="ml-auto flex flex-wrap items-center justify-end gap-x-4 gap-y-2 text-[13px] font-medium sm:gap-6 sm:text-[14px]">
-          <a href="#play" className="hover:text-white">Interactions</a>
-          <a href="#anywhere" className="hover:text-white">Anywhere</a>
-          <a href={`${base}playground.html`} className="hover:text-white">Playground</a>
-          <Juice on="hover:magnetic press:sink" kind="button">
-            <a href="https://github.com/elliot-rylands/juice" className="rounded-lg bg-white px-3 py-1.5 text-[13px] font-semibold text-black sm:px-3.5 sm:py-2">GitHub</a>
-          </Juice>
-        </nav>
+      <header className="relative z-30 mx-auto max-w-6xl px-4 py-3 sm:px-6 sm:py-6">
+        <div className="flex items-center gap-3">
+          <img src={`${base}juice-logo.png`} alt="Juice" className="h-7 w-auto sm:h-8" />
+          <nav className="ml-auto hidden items-center gap-6 text-[14px] font-medium md:flex" aria-label="Primary">
+            {links.map((l) => (
+              <a key={l.href} href={l.href} className="hover:text-white">{l.label}</a>
+            ))}
+            <Juice on="hover:magnetic press:sink" kind="button">
+              <a href="https://github.com/elliot-rylands/juice" className="rounded-lg bg-white px-3.5 py-2 text-[13px] font-semibold text-black">GitHub</a>
+            </Juice>
+          </nav>
+          <button
+            type="button"
+            className="ml-auto grid size-11 place-items-center rounded-xl text-white ring-1 ring-white/15 md:hidden"
+            aria-expanded={menuOpen}
+            aria-controls="site-menu"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            <span className="sr-only">{menuOpen ? 'Close menu' : 'Open menu'}</span>
+            {menuOpen ? <CloseIcon /> : <MenuIcon />}
+          </button>
+        </div>
+        {menuOpen && (
+          <nav id="site-menu" aria-label="Primary" className="mt-3 flex flex-col overflow-hidden rounded-2xl bg-[#100e16] ring-1 ring-white/10 md:hidden">
+            {links.map((l) => (
+              <a key={l.href} href={l.href} onClick={closeMenu} className="flex min-h-12 items-center border-b border-white/10 px-4 text-[16px] font-medium text-white active:bg-white/5">
+                {l.label}
+              </a>
+            ))}
+            <a href="https://github.com/elliot-rylands/juice" className="m-3 flex min-h-12 items-center justify-center rounded-xl bg-white text-[15px] font-semibold text-black">GitHub</a>
+          </nav>
+        )}
       </header>
 
       <main className="relative z-10">
@@ -205,6 +242,22 @@ export function Site() {
   )
 }
 
+function MenuIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
+      <path d="M4 7h16M4 12h16M4 17h16" />
+    </svg>
+  )
+}
+
+function CloseIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
+      <path d="M6 6l12 12M18 6 6 18" />
+    </svg>
+  )
+}
+
 function Step({ n, title, children }: { n: string; title: string; children: ReactNode }) {
   return (
     <Juice on="scroll:reveal" block kind="card">
@@ -259,10 +312,10 @@ function Anywhere() {
   const p = platforms.find((x) => x.id === tab)!
   return (
     <Section id="anywhere" eyebrow="Use it anywhere" title="One script. Any website.">
-      <div className="mb-4 flex flex-wrap gap-2">
+      <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Where to use Juice">
         {platforms.map((x) => (
-          <button key={x.id} onClick={() => setTab(x.id)}
-            className={`rounded-full px-4 py-2 text-[14px] font-medium ring-1 transition-colors ${tab === x.id ? 'text-black ring-transparent' : 'text-zinc-300 ring-white/10 hover:bg-white/5'}`}
+          <button key={x.id} type="button" role="tab" aria-selected={tab === x.id} onClick={() => setTab(x.id)}
+            className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-[14px] font-medium ring-1 transition-colors min-h-11 md:min-h-0 ${tab === x.id ? 'text-black ring-transparent' : 'text-zinc-300 ring-white/10 hover:bg-white/5'}`}
             style={tab === x.id ? { background: G } : undefined}>{x.name}</button>
         ))}
       </div>

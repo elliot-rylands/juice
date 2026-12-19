@@ -46,6 +46,8 @@ export function Lookbook({ stories, env = 'local', title = 'Lookbook', logo }: L
   const [force, setForce] = useState(false)
   const [replay, setReplay] = useState(0)
   const [copied, setCopied] = useState(false)
+  const [menu, setMenu] = useState(false)
+  const [skipped, setSkipped] = useState<Skipped[]>([])
   const [lang, setLang] = useState<'react' | 'html'>('react')
   const [kind, setKind] = useState<Kind | null>(null)
   const [pane, setPane] = useState<'stage' | 'components' | 'behaviours'>('stage')
@@ -94,33 +96,51 @@ export function Lookbook({ stories, env = 'local', title = 'Lookbook', logo }: L
   return (
     <div className="min-h-screen bg-[#000000] font-sans text-[14px] text-zinc-50 antialiased">
       {usesScroll && <ScrollProgress />}
-      <header className="sticky top-0 z-30 flex flex-wrap items-center gap-2 border-b border-white/10 bg-[#000000]/85 px-3 py-2 backdrop-blur sm:h-14 sm:gap-3 sm:px-5">
-        {logo ?? (<><span className="grid size-7 place-items-center rounded-lg text-[13px] font-bold text-white" style={{ background: GRADIENT }}>J</span><span className="font-semibold">Juice</span></>)}
-        <span className="hidden text-zinc-400 sm:inline">/</span>
-        <span className="hidden text-zinc-400 sm:inline">{title}</span>
-        <span className="rounded-full border border-white/10 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-zinc-500">{env}</span>
-        <span className="hidden text-[12px] text-zinc-400 md:inline">{behaviours.length} behaviours</span>
-        <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
-          <div className="flex rounded-lg border border-white/10 p-0.5" role="radiogroup" aria-label="Boldest allowed">
-            {tiers.map((t) => (
-              <button key={t.id} role="radio" aria-checked={maxTier === t.id} title={t.hint} onClick={() => { setMaxTier(t.id); setReplay((r) => r + 1) }}
-                className={`flex items-center gap-1.5 rounded-md px-2 py-1 text-[12px] font-medium sm:px-2.5 ${maxTier === t.id ? 'bg-white text-black' : 'text-zinc-400 hover:bg-white/5'}`}>
-                <span className={`size-1.5 rounded-full ${tierDot[t.id]}`} />{t.label}
-              </button>
-            ))}
+      <header className="sticky top-0 z-30 h-14 border-b border-white/10 bg-[#000000]/90 backdrop-blur">
+        <div className="flex h-14 items-center gap-2 px-3 sm:gap-3 sm:px-5">
+          {logo ?? (<><span className="grid size-7 place-items-center rounded-lg text-[13px] font-bold text-white" style={{ background: GRADIENT }}>J</span><span className="font-semibold">Juice</span></>)}
+          <span className="hidden text-zinc-400 sm:inline">/</span>
+          <span className="hidden truncate text-zinc-400 sm:inline">{title}</span>
+          <span className="rounded-full border border-white/10 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-zinc-500">{env}</span>
+          <span className="hidden text-[12px] text-zinc-400 xl:inline">{behaviours.length} behaviours</span>
+          <div className="ml-auto hidden items-center gap-2 lg:flex">
+            <TierSwitch maxTier={maxTier} onPick={(id) => { setMaxTier(id); setReplay((r) => r + 1) }} />
+            <ForceToggle force={force} onChange={(checked) => { setForce(checked); setReplay((r) => r + 1) }} />
+            <button type="button" onClick={() => setReplay((r) => r + 1)} className="rounded-lg border border-white/10 px-3 py-1.5 font-medium text-zinc-300 hover:bg-white/5">Replay</button>
+            <button type="button" onClick={() => { setPicked([]); setReplay((r) => r + 1) }} className="rounded-lg border border-white/10 px-3 py-1.5 font-medium text-zinc-300 hover:bg-white/5">Clear</button>
           </div>
-          <label className="flex items-center gap-1.5 text-[12px] text-zinc-400" title="Run everything, even what does not fit">
-            <input type="checkbox" checked={force} onChange={(e) => { setForce(e.target.checked); setReplay((r) => r + 1) }} /> Force
-          </label>
-          <button onClick={() => setReplay((r) => r + 1)} className="rounded-lg border border-white/10 px-2.5 py-1.5 font-medium text-zinc-300 hover:bg-white/5 sm:px-3">Replay</button>
-          <button onClick={() => { setPicked([]); setReplay((r) => r + 1) }} className="rounded-lg border border-white/10 px-2.5 py-1.5 font-medium text-zinc-300 hover:bg-white/5 sm:px-3">Clear</button>
+          <button
+            type="button"
+            className="ml-auto min-h-11 rounded-lg border border-white/15 px-3 text-[13px] font-semibold text-white lg:hidden"
+            aria-expanded={menu}
+            aria-controls="lookbook-menu"
+            onClick={() => setMenu((open) => !open)}
+          >
+            {menu ? 'Close' : 'Menu'}
+          </button>
         </div>
+        {menu && (
+          <>
+            <button type="button" className="fixed inset-0 top-14 z-30 bg-black/60 lg:hidden" aria-label="Close menu" onClick={() => setMenu(false)} />
+            <div id="lookbook-menu" className="absolute inset-x-0 top-14 z-40 space-y-3 border-b border-white/10 bg-[#000000] px-3 py-3 shadow-2xl lg:hidden">
+              <div>
+                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Boldest allowed</p>
+                <TierSwitch maxTier={maxTier} stacked onPick={(id) => { setMaxTier(id); setReplay((r) => r + 1) }} />
+              </div>
+              <ForceToggle force={force} roomy onChange={(checked) => { setForce(checked); setReplay((r) => r + 1) }} />
+              <div className="grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => { setReplay((r) => r + 1); setMenu(false) }} className="min-h-11 rounded-xl border border-white/10 font-medium text-white active:bg-white/5">Replay</button>
+                <button type="button" onClick={() => { setPicked([]); setReplay((r) => r + 1); setMenu(false) }} className="min-h-11 rounded-xl border border-white/10 font-medium text-white active:bg-white/5">Clear</button>
+              </div>
+            </div>
+          </>
+        )}
       </header>
 
-      <div className="sticky top-[var(--lb-bar,0px)] z-20 flex border-b border-white/10 bg-[#000000] lg:hidden" role="tablist">
+      <div className="sticky top-14 z-20 flex border-b border-white/10 bg-[#000000] lg:hidden" role="tablist">
         {(['components', 'stage', 'behaviours'] as const).map((p) => (
           <button key={p} role="tab" aria-selected={pane === p} onClick={() => setPane(p)}
-            className={`flex-1 py-2.5 text-[13px] font-medium capitalize ${pane === p ? 'text-white' : 'text-zinc-500'}`}
+            className={`min-h-11 flex-1 py-2.5 text-[13px] font-medium capitalize ${pane === p ? 'text-white' : 'text-zinc-500'}`}
             style={pane === p ? { boxShadow: `inset 0 -2px 0 ${ACCENT}` } : undefined}>{p}</button>
         ))}
       </div>
@@ -131,8 +151,8 @@ export function Lookbook({ stories, env = 'local', title = 'Lookbook', logo }: L
             <div key={g} className="mb-4">
               <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">{g}</p>
               {items.map(({ s, i }) => (
-                <button key={s.name} onClick={() => choose(i)}
-                  className={`block w-full rounded-lg px-2 py-1.5 text-left ${i === active ? 'bg-white/10 font-medium text-zinc-50' : 'text-zinc-400 hover:bg-white/5'}`}>
+                <button key={s.name} type="button" onClick={() => choose(i)}
+                  className={`flex min-h-11 w-full items-center rounded-lg px-2 text-left lg:min-h-0 lg:py-1.5 ${i === active ? 'bg-white/10 font-medium text-zinc-50' : 'text-zinc-400 hover:bg-white/5'}`}>
                   {s.name}
                 </button>
               ))}
@@ -141,7 +161,7 @@ export function Lookbook({ stories, env = 'local', title = 'Lookbook', logo }: L
         </nav>
 
         <main className={`${pane === 'stage' ? 'block' : 'hidden'} relative min-h-[60vh] bg-[#100e16] [background-image:radial-gradient(#2a2733_1px,transparent_1px)] [background-size:16px_16px] lg:block lg:min-h-[calc(100vh-56px)]`}>
-          <div className="sticky top-14 z-20 flex flex-wrap items-center gap-2 px-3 py-3 text-[12px] sm:px-5">
+          <div className="sticky top-24 z-10 flex flex-wrap items-center gap-2 px-3 py-3 text-[12px] sm:px-5 lg:top-14">
             <span className="rounded-full bg-[#15131c] px-2.5 py-1 font-medium text-zinc-300 shadow-xs ring-1 ring-white/10">
               Detected: <span className="text-zinc-50">{kind ? kindLabels[kind] : 'looking…'}</span>
             </span>
@@ -205,6 +225,31 @@ export function Lookbook({ stories, env = 'local', title = 'Lookbook', logo }: L
         </aside>
       </div>
     </div>
+  )
+}
+
+function TierSwitch({ maxTier, onPick, stacked }: { maxTier: Tier; onPick: (id: Tier) => void; stacked?: boolean }) {
+  return (
+    <div className={stacked ? 'grid grid-cols-3 gap-1' : 'flex rounded-lg border border-white/10 p-0.5'} role="radiogroup" aria-label="Boldest allowed">
+      {tiers.map((t) => (
+        <button key={t.id} type="button" role="radio" aria-checked={maxTier === t.id} title={t.hint} onClick={() => onPick(t.id)}
+          className={`flex items-center justify-center gap-1.5 rounded-md font-medium ${stacked ? 'min-h-11 text-[14px] ring-1 ring-white/10' : 'px-2.5 py-1 text-[12px]'} ${maxTier === t.id ? 'bg-white text-black ring-transparent' : 'text-zinc-300 hover:bg-white/5'}`}>
+          <span className={`size-1.5 rounded-full ${tierDot[t.id]}`} />{t.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function ForceToggle({ force, onChange, roomy }: { force: boolean; onChange: (checked: boolean) => void; roomy?: boolean }) {
+  return (
+    <label className={roomy ? 'flex min-h-11 items-center gap-3 rounded-xl border border-white/10 px-3 text-[14px] text-zinc-100' : 'flex items-center gap-1.5 text-[12px] text-zinc-400'} title="Run everything, even what does not fit">
+      <input type="checkbox" className={roomy ? 'size-5 shrink-0' : ''} checked={force} onChange={(e) => onChange(e.target.checked)} />
+      <span>
+        Force
+        {roomy && <span className="mt-0.5 block text-[12px] font-normal text-zinc-500">Run everything, even what does not fit</span>}
+      </span>
+    </label>
   )
 }
 

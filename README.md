@@ -1,12 +1,10 @@
-https://github.com/elliot-rylands/juice/raw/main/juice-film.mp4
+![Juice film. A grey button gets a drop of juice and comes alive, then a grid of components follows.](juice-film.gif)
 
 **Add life to your codebase.** Juice is an open-source toolkit for adding delightful interactions and behaviours to existing interfaces: 101 of them, for the components you **already have**, in React or on any website (WordPress, Webflow, Framer, Shopify, plain HTML). Wrap a component, say what it should do, and Juice works out the rest.
 
 *Less boilerplate. More personality.*
 
 **[juice-dev-kappa.vercel.app](https://juice-dev-kappa.vercel.app)** · [Playground](https://juice-dev-kappa.vercel.app/playground.html)
-
-https://github.com/elliot-rylands/juice/raw/main/juice-film.mp4
 
 ```bash
 npx juice-dev init
