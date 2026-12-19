@@ -261,8 +261,11 @@ export function Site() {
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-zinc-400">
                 An open-source toolkit for adding delightful interactions and behaviours to the React and Tailwind components you already have. Less boilerplate. More personality.
               </p>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Copy text={NPX} />
+              <div className="mt-8 flex flex-wrap items-end gap-3">
+                <div>
+                  <Copy text={NPX} />
+                  <p className="mt-2 text-[12px] text-zinc-500">Available from January 2027</p>
+                </div>
                 <Juice on="hover:lift hover:glow press:sink" kind="button">
                   <a href={`${base}playground.html`} className="rounded-xl px-5 py-3 text-[14px] font-semibold text-white" style={{ background: G }}>Open the playground</a>
                 </Juice>
@@ -340,7 +343,10 @@ export function Site() {
             <div className="relative overflow-hidden rounded-3xl p-6 text-center ring-1 ring-white/10 sm:p-12" style={{ background: 'radial-gradient(600px 240px at 50% 0%, rgba(245,54,136,.25), transparent 70%), #100e16' }}>
               <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl md:text-5xl">Good code. Better feels.</h2>
               <p className="mx-auto mt-4 max-w-lg text-zinc-400">Free and open source, MIT licensed. Add a little personality to something you shipped this week.</p>
-              <div className="mt-8 flex justify-center"><Copy text={NPX} /></div>
+              <div className="mt-8 flex flex-col items-center">
+                <Copy text={NPX} />
+                <p className="mt-2 text-[12px] text-zinc-500">Available from January 2027</p>
+              </div>
             </div>
           </Juice>
         </section>
