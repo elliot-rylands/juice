@@ -4,6 +4,8 @@
 
 *Less boilerplate. More personality.*
 
+**[juice-dev-kappa.vercel.app](https://juice-dev-kappa.vercel.app)** · [Playground](https://juice-dev-kappa.vercel.app/playground.html)
+
 ```bash
 npx juice-dev init
 ```
