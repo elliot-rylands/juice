@@ -6,11 +6,19 @@
 
 **[juice-dev-kappa.vercel.app](https://juice-dev-kappa.vercel.app)** · [Playground](https://juice-dev-kappa.vercel.app/playground.html)
 
-```bash
-npx juice-dev init
+**Use it today.** Drop one script tag on any site:
+
+```html
+<script src="https://cdn.jsdelivr.net/gh/elliot-rylands/juice@main/cdn/juice.min.js" defer></script>
 ```
 
-Available from January 2027.
+Or, in a React project:
+
+```bash
+npx github:elliot-rylands/juice init
+```
+
+The shorter `npx juice-dev init` lands on npm in January 2027. [Get notified](https://juice-dev-kappa.vercel.app/#notify), or watch this repo's releases (Watch › Custom › Releases).
 
 ## From the playground
 
@@ -102,10 +110,10 @@ Every behaviour also works as a class, `juice-{category}-{name}`, so `hover:tilt
 ## The CLI
 
 ```bash
-npx juice-dev init     # copy Juice in, find components, add the Lookbook (Next.js and Vite)
-npx juice-dev update   # refresh Juice and keep your tokens
-npx juice-dev list     # every behaviour and its tier
-npx juice-dev check    # find animations that will feel janky, like transition-all
+npx github:elliot-rylands/juice init     # copy Juice in, find components, add the Lookbook (Next.js and Vite)
+npx github:elliot-rylands/juice update   # refresh Juice and keep your tokens
+npx github:elliot-rylands/juice list     # every behaviour and its tier
+npx github:elliot-rylands/juice check    # find animations that will feel janky, like transition-all
 ```
 
 After `init`, open `/juice` (Next.js) or `/juice.html` (Vite) in your dev server. Edit `juice.stories.tsx` so each component has real props.

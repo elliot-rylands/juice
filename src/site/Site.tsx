@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useReducedMotion } from 'motion/react'
 import { Juice } from '@/juice'
 import { behaviours } from '@/juice/behaviours'
@@ -6,7 +6,42 @@ import { CollectorCard } from '../demo/components'
 
 const G = 'linear-gradient(135deg,#FFD43B,#FF923D 30%,#F53688 65%,#D525D9)'
 const base = import.meta.env.BASE_URL
-const NPX = 'npx juice-dev init'
+const NPX = 'npx github:elliot-rylands/juice init' // works today; becomes `npx juice-dev init` once it is on npm
+const NPM_SOON = 'npx juice-dev init'
+const SCRIPT_URL = 'https://cdn.jsdelivr.net/gh/elliot-rylands/juice@main/cdn/juice.min.js'
+const SCRIPT = `<script src="${SCRIPT_URL}" defer></script>`
+const WAITLIST = import.meta.env.VITE_WAITLIST_URL as string | undefined
+const CONTACT = 'ui.dsgner@gmail.com'
+
+function Notify({ center }: { center?: boolean }) {
+  const [email, setEmail] = useState('')
+  const [state, setState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle')
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    if (!/^\S+@\S+\.\S+$/.test(email)) return setState('error')
+    if (!WAITLIST) {
+      window.location.href = `mailto:${CONTACT}?subject=${encodeURIComponent('Juice: tell me when it is on npm')}&body=${encodeURIComponent(`Please let ${email} know when npx juice-dev init is live.`)}`
+      return setState('done')
+    }
+    setState('sending')
+    try {
+      const r = await fetch(WAITLIST, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ email, source: 'juice-site' }) })
+      setState(r.ok ? 'done' : 'error')
+    } catch { setState('error') }
+  }
+  if (state === 'done') return <p className={`text-[14px] text-zinc-300 ${center ? 'text-center' : ''}`}>You are on the list. We will email you once <span className="font-mono">{NPM_SOON}</span> is live.</p>
+  return (
+    <form onSubmit={submit} className={`flex w-full max-w-md flex-col gap-2 sm:flex-row ${center ? 'mx-auto' : ''}`}>
+      <label className="sr-only" htmlFor={center ? 'notify-2' : 'notify-1'}>Email</label>
+      <input id={center ? 'notify-2' : 'notify-1'} type="email" required value={email} onChange={(e) => { setEmail(e.target.value); setState('idle') }} placeholder="you@studio.com"
+        className="min-h-12 flex-1 rounded-xl bg-white/[0.06] px-4 text-[15px] text-white ring-1 ring-white/10 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#F53688]" />
+      <Juice on="hover:lift press:sink" kind="button">
+        <button disabled={state === 'sending'} className="min-h-12 w-full rounded-xl px-5 text-[14px] font-semibold text-black sm:w-auto" style={{ background: G }}>{state === 'sending' ? 'Adding…' : 'Notify me'}</button>
+      </Juice>
+      {state === 'error' && <p className="text-[13px] text-[#F53688] sm:hidden">That email does not look right.</p>}
+    </form>
+  )
+}
 
 function Copy({ text, label }: { text: string; label?: string }) {
   const [done, setDone] = useState(false)
@@ -16,7 +51,7 @@ function Copy({ text, label }: { text: string; label?: string }) {
         onClick={async () => { await navigator.clipboard.writeText(text); setDone(true); setTimeout(() => setDone(false), 1400) }}
         className="group inline-flex items-center gap-3 rounded-xl bg-white/[0.06] px-4 py-3 font-mono text-[14px] text-zinc-100 ring-1 ring-white/10 hover:bg-white/[0.09]"
       >
-        <span className="text-zinc-500">$</span>
+        {!text.startsWith('<') && <span className="text-zinc-500">$</span>}
         {label ?? text}
         <span className="ml-2 rounded-md bg-white/10 px-2 py-0.5 font-sans text-[11px] font-medium text-zinc-300">{done ? 'Copied' : 'Copy'}</span>
       </button>
@@ -259,16 +294,23 @@ export function Site() {
                 Add <span className="bg-clip-text text-transparent" style={{ backgroundImage: G }}>life</span> to your codebase.
               </h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-zinc-400">
-                An open-source toolkit for adding delightful interactions and behaviours to the React and Tailwind components you already have. Less boilerplate. More personality.
+                An open-source toolkit for adding delightful interactions and behaviours to the components you already have, in React or on any website. Less boilerplate. More personality.
               </p>
-              <div className="mt-8 flex flex-wrap items-end gap-3">
+              <div id="notify" className="mt-8 scroll-mt-24 space-y-5">
                 <div>
-                  <Copy text={NPX} />
-                  <p className="mt-2 text-[12px] text-zinc-500">Available from January 2027</p>
+                  <p className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-zinc-400">Use it today, on any site</p>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Copy text={SCRIPT} label="<script src=…/juice.min.js>" />
+                    <Juice on="hover:lift hover:glow press:sink" kind="button">
+                      <a href={`${base}playground.html`} className="rounded-xl px-5 py-3 text-[14px] font-semibold text-white" style={{ background: G }}>Open the playground</a>
+                    </Juice>
+                  </div>
+                  <p className="mt-2 text-[13px] text-zinc-500">React project? <span className="font-mono text-zinc-300">{NPX}</span> works now.</p>
                 </div>
-                <Juice on="hover:lift hover:glow press:sink" kind="button">
-                  <a href={`${base}playground.html`} className="rounded-xl px-5 py-3 text-[14px] font-semibold text-white" style={{ background: G }}>Open the playground</a>
-                </Juice>
+                <div>
+                  <p className="mb-2 text-[13px] text-zinc-400"><span className="font-mono text-zinc-200">{NPM_SOON}</span> lands on npm in January 2027. Get a nudge when it does.</p>
+                  <Notify />
+                </div>
               </div>
             </Juice>
           </div>
@@ -324,7 +366,7 @@ export function Site() {
 ✓ Copied the library to src/juice
 ✓ Found 12 components
 ✓ Added the Lookbook`}</pre>
-              <p className="mt-3 text-[13px] text-zinc-500">Juice lands in your repo as code you own. Nothing is overwritten.</p>
+              <p className="mt-3 text-[13px] text-zinc-500">Juice lands in your repo as code you own. Nothing is overwritten. From January 2027 the short <span className="font-mono text-zinc-300">{NPM_SOON}</span> works too.</p>
             </Step>
             <Step n="3" title="Wrap and play">
               <pre className="overflow-x-auto rounded-xl bg-black/60 p-4 font-mono text-[13px] leading-relaxed text-zinc-200 ring-1 ring-white/10">{`<Juice on="hover:lift press:sink">
@@ -334,7 +376,7 @@ export function Site() {
             </Step>
           </div>
           <div className="mt-6 flex flex-wrap gap-2 font-mono text-[13px] text-zinc-500">
-            {['npx juice-dev list', 'npx juice-dev check', 'npx juice-dev update'].map((c) => <span key={c} className="rounded-lg bg-white/[0.04] px-3 py-1.5 ring-1 ring-white/10">{c}</span>)}
+            {['list', 'check', 'update'].map((c) => `npx github:elliot-rylands/juice ${c}`).map((c) => <span key={c} className="rounded-lg bg-white/[0.04] px-3 py-1.5 ring-1 ring-white/10">{c}</span>)}
           </div>
         </Section>
 
@@ -343,9 +385,10 @@ export function Site() {
             <div className="relative overflow-hidden rounded-3xl p-6 text-center ring-1 ring-white/10 sm:p-12" style={{ background: 'radial-gradient(600px 240px at 50% 0%, rgba(245,54,136,.25), transparent 70%), #100e16' }}>
               <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl md:text-5xl">Good code. Better feels.</h2>
               <p className="mx-auto mt-4 max-w-lg text-zinc-400">Free and open source, MIT licensed. Add a little personality to something you shipped this week.</p>
-              <div className="mt-8 flex flex-col items-center">
-                <Copy text={NPX} />
-                <p className="mt-2 text-[12px] text-zinc-500">Available from January 2027</p>
+              <div className="mt-8 flex flex-col items-center gap-3">
+                <Copy text={SCRIPT} label="<script src=…/juice.min.js>" />
+                <p className="text-[13px] text-zinc-500">Works today. <span className="font-mono text-zinc-300">{NPM_SOON}</span> arrives on npm in January 2027.</p>
+                <div className="mt-3 w-full"><Notify center /></div>
               </div>
             </div>
           </Juice>
@@ -412,7 +455,7 @@ function Film() {
   )
 }
 
-const CDN = '<script src="https://cdn.jsdelivr.net/gh/elliot-rylands/juice@main/cdn/juice.min.js" defer></script>'
+const CDN = SCRIPT
 const platforms: { id: string; name: string; steps: ReactNode[]; code: string }[] = [
   { id: 'html', name: 'Any website', steps: ['Add the script once, before </body>.', 'Add data-juice to anything. That is it.'],
     code: `${CDN}\n\n<button data-juice="hover:lift juice:splash">Book now</button>\n<div data-juice="hover:holo hover:sparkle">…</div>` },
@@ -425,7 +468,7 @@ const platforms: { id: string; name: string; steps: ReactNode[]; code: string }[
   { id: 'shopify', name: 'Shopify, Squarespace, Wix', steps: ['Paste the script into your theme or site-wide footer code injection.', 'Add data-juice attributes, or juice- classes wherever the builder lets you.'],
     code: `${CDN}\n\n<a class="button juice-hover-magnetic juice-juice-fizz">Add to cart</a>` },
   { id: 'react', name: 'React and Next.js', steps: ['Run one line in your project.', 'Wrap any component. The Lookbook opens at /juice.'],
-    code: `npx juice-dev init\n\n<Juice on="hover:lift juice:splash">\n  <Button>Book now</Button>\n</Juice>` },
+    code: `${NPX}\n\n<Juice on="hover:lift juice:splash">\n  <Button>Book now</Button>\n</Juice>` },
 ]
 
 function Anywhere() {
