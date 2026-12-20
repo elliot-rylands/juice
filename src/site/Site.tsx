@@ -29,17 +29,19 @@ function Notify({ center }: { center?: boolean }) {
       setState(r.ok ? 'done' : 'error')
     } catch { setState('error') }
   }
-  if (state === 'done') return <p className={`text-[14px] text-zinc-300 ${center ? 'text-center' : ''}`}>You are on the list. We will email you once <span className="font-mono">{NPM_SOON}</span> is live.</p>
+  if (state === 'done') return <p role="status" className={`text-[14px] text-zinc-300 ${center ? 'text-center' : ''}`}>You are on the list. We will email you once <span className="font-mono">{NPM_SOON}</span> is live.</p>
   return (
-    <form onSubmit={submit} className={`flex w-full max-w-md flex-col gap-2 sm:flex-row ${center ? 'mx-auto' : ''}`}>
+    <div className={`w-full max-w-md ${center ? 'mx-auto' : ''}`}>
+    <form onSubmit={submit} noValidate className="flex w-full flex-col gap-2 sm:flex-row">
       <label className="sr-only" htmlFor={center ? 'notify-2' : 'notify-1'}>Email</label>
-      <input id={center ? 'notify-2' : 'notify-1'} type="email" required value={email} onChange={(e) => { setEmail(e.target.value); setState('idle') }} placeholder="you@studio.com"
-        className="min-h-12 flex-1 rounded-xl bg-white/[0.06] px-4 text-[15px] text-white ring-1 ring-white/10 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#F53688]" />
+      <input id={center ? 'notify-2' : 'notify-1'} type="email" required autoComplete="email" aria-invalid={state === 'error'} aria-describedby={state === 'error' ? (center ? 'notify-2-err' : 'notify-1-err') : undefined} value={email} onChange={(e) => { setEmail(e.target.value); setState('idle') }} placeholder="you@studio.com"
+        className="min-h-12 flex-1 rounded-xl bg-white/[0.06] px-4 text-[15px] text-white ring-1 ring-white/10 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#F53688]" />
       <Juice on="hover:lift press:sink" kind="button">
         <button disabled={state === 'sending'} className="min-h-12 w-full rounded-xl px-5 text-[14px] font-semibold text-black sm:w-auto" style={{ background: G }}>{state === 'sending' ? 'Adding…' : 'Notify me'}</button>
       </Juice>
-      {state === 'error' && <p className="text-[13px] text-[#F53688] sm:hidden">That email does not look right.</p>}
-    </form>
+          </form>
+    <p id={center ? 'notify-2-err' : 'notify-1-err'} role="alert" className={`mt-2 text-[13px] text-[#ff7ab0] ${center ? 'text-center' : ''}`}>{state === 'error' ? 'That email does not look right. Try name@example.com.' : ''}</p>
+    </div>
   )
 }
 
@@ -48,12 +50,15 @@ function Copy({ text, label }: { text: string; label?: string }) {
   return (
     <Juice on="press:sink" kind="button">
       <button
+        type="button"
+        aria-label={label === '' ? 'Copy code' : undefined}
         onClick={async () => { await navigator.clipboard.writeText(text); setDone(true); setTimeout(() => setDone(false), 1400) }}
         className="group inline-flex items-center gap-3 rounded-xl bg-white/[0.06] px-4 py-3 font-mono text-[14px] text-zinc-100 ring-1 ring-white/10 hover:bg-white/[0.09]"
       >
-        {!text.startsWith('<') && <span className="text-zinc-500">$</span>}
+        {!text.startsWith('<') && <span className="text-zinc-400">$</span>}
         {label ?? text}
         <span className="ml-2 rounded-md bg-white/10 px-2 py-0.5 font-sans text-[11px] font-medium text-zinc-300">{done ? 'Copied' : 'Copy'}</span>
+        <span className="sr-only" aria-live="polite">{done ? 'Copied to clipboard' : ''}</span>
       </button>
     </Juice>
   )
@@ -179,16 +184,28 @@ function DemoTile({ tile, index, auto }: { tile: (typeof tiles)[number]; index: 
     timer = window.setTimeout(tick, 500 + (index % 8) * 220)
     return () => { gone = true; window.clearTimeout(timer); io.disconnect() }
   }, [auto, reduced, index, tile.hint, tile.motion])
+  const playOnce = () => {
+    const root = ref.current
+    if (!root || reduced) return
+    if (tile.hint === 'enter') return setReplay((n) => n + 1)
+    const el = root.querySelector('[data-juice]') as HTMLElement | null
+    const inner = el?.firstElementChild instanceof HTMLElement ? el.firstElementChild : el
+    const target = tile.hint === 'press' || tile.hint === 'drag' ? inner : el
+    if (target) poke(target, tile.hint)
+    if (tile.motion) { setPlaying(true); window.setTimeout(() => setPlaying(false), 1100) }
+  }
   return (
-    <div ref={ref} className="flex h-36 flex-col items-center justify-center gap-3 rounded-2xl bg-white/[0.03] px-2 ring-1 ring-white/10 sm:h-44 sm:gap-5">
-      <Juice key={replay} on={tile.on} force kind="icon">
+    <div ref={ref} role="button" tabIndex={0}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); playOnce() } }}
+      className="flex h-36 flex-col items-center justify-center gap-3 rounded-2xl bg-white/[0.03] px-2 ring-1 ring-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F53688] sm:h-44 sm:gap-5">
+      <Juice key={replay} on={tile.on} force={!reduced} kind="icon">
         <span className={playing && tile.motion ? `juice-auto juice-auto-${tile.motion}` : undefined}>
           <Square round={tile.round} bolt={tile.bolt} />
         </span>
       </Juice>
       <div className="text-center">
-        <p className="text-[14px] font-medium text-white">{tile.name}</p>
-        <p className="font-mono text-[11px] text-zinc-500">{tile.on.split(' ')[0]}</p>
+        <p className="text-[14px] font-medium text-white"><span className="sr-only">Play </span>{tile.name}</p>
+        <p className="font-mono text-[11px] text-zinc-400">{tile.on.split(' ')[0]}</p>
       </div>
     </div>
   )
@@ -198,7 +215,7 @@ function Section({ id, eyebrow, title, children }: { id?: string; eyebrow: strin
   return (
     <section id={id} className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
       <Juice on="scroll:reveal" block kind="text">
-        <p className="mb-3 font-mono text-[12px] uppercase tracking-[0.18em] text-zinc-500">{eyebrow}</p>
+        <p className="mb-3 font-mono text-[12px] uppercase tracking-[0.18em] text-zinc-400">{eyebrow}</p>
         <h2 className="mb-8 max-w-2xl text-3xl font-semibold tracking-tight text-white sm:mb-10 sm:text-4xl md:text-5xl">{title}</h2>
       </Juice>
       {children}
@@ -252,7 +269,7 @@ export function Site() {
           <img src={`${base}juice-logo.png`} alt="Juice" className="h-7 w-auto sm:h-8" />
           <nav className="ml-auto hidden items-center gap-6 text-[14px] font-medium md:flex" aria-label="Primary">
             {links.map((l) => (
-              <a key={l.href} href={l.href} className="hover:text-white">{l.label}</a>
+              <a key={l.href} href={l.href} className="inline-flex min-h-11 items-center hover:text-white">{l.label}</a>
             ))}
             <Juice on="hover:magnetic press:sink" kind="button">
               <a href="https://github.com/elliot-rylands/juice" className="rounded-lg bg-white px-3.5 py-2 text-[13px] font-semibold text-black">GitHub</a>
@@ -305,7 +322,7 @@ export function Site() {
                       <a href={`${base}playground.html`} className="rounded-xl px-5 py-3 text-[14px] font-semibold text-white" style={{ background: G }}>Open the playground</a>
                     </Juice>
                   </div>
-                  <p className="mt-2 text-[13px] text-zinc-500">React project? <span className="font-mono text-zinc-300">{NPX}</span> works now.</p>
+                  <p className="mt-2 text-[13px] text-zinc-400">React project? <span className="font-mono text-zinc-300">{NPX}</span> works now.</p>
                 </div>
                 <div>
                   <p className="mb-2 text-[13px] text-zinc-400"><span className="font-mono text-zinc-200">{NPM_SOON}</span> lands on npm in January 2027. Get a nudge when it does.</p>
@@ -327,7 +344,7 @@ export function Site() {
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {tiles.map((t, i) => <DemoTile key={t.name} tile={t} index={i} auto={coarse} />)}
           </div>
-          <p className="mt-6 font-mono text-[13px] text-zinc-500">// A little interaction goes a long way. {counts.map(([c, n]) => `${n} ${c}`).join(' · ')} and more in the <a className="text-zinc-300 underline decoration-white/20 underline-offset-4" href={`${base}playground.html`}>playground</a>.</p>
+          <p className="mt-6 font-mono text-[13px] text-zinc-400">// A little interaction goes a long way. {counts.map(([c, n]) => `${n} ${c}`).join(' · ')} and more in the <a className="text-zinc-300 underline decoration-white/20 underline-offset-4" href={`${base}playground.html`}>playground</a>.</p>
         </Section>
 
         <Section eyebrow="Smart by default" title="It knows when to work, and when not to.">
@@ -358,24 +375,24 @@ export function Site() {
                 <li>· Node 18 or newer</li>
                 <li>· Next.js or Vite</li>
               </ul>
-              <p className="mt-3 text-[13px] text-zinc-500">Motion is installed for you.</p>
+              <p className="mt-3 text-[13px] text-zinc-400">Motion is installed for you.</p>
             </Step>
             <Step n="2" title="Run it in your project">
-              <pre className="overflow-x-auto rounded-xl bg-black/60 p-4 font-mono text-[13px] leading-relaxed text-zinc-200 ring-1 ring-white/10">{`$ ${NPX}
+              <pre tabIndex={0} aria-label="Code example" className="overflow-x-auto rounded-xl bg-black/60 p-4 font-mono text-[13px] leading-relaxed text-zinc-200 ring-1 ring-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F53688]">{`$ ${NPX}
 
 ✓ Copied the library to src/juice
 ✓ Found 12 components
 ✓ Added the Lookbook`}</pre>
-              <p className="mt-3 text-[13px] text-zinc-500">Juice lands in your repo as code you own. Nothing is overwritten. From January 2027 the short <span className="font-mono text-zinc-300">{NPM_SOON}</span> works too.</p>
+              <p className="mt-3 text-[13px] text-zinc-400">Juice lands in your repo as code you own. Nothing is overwritten. From January 2027 the short <span className="font-mono text-zinc-300">{NPM_SOON}</span> works too.</p>
             </Step>
             <Step n="3" title="Wrap and play">
-              <pre className="overflow-x-auto rounded-xl bg-black/60 p-4 font-mono text-[13px] leading-relaxed text-zinc-200 ring-1 ring-white/10">{`<Juice on="hover:lift press:sink">
+              <pre tabIndex={0} aria-label="Code example" className="overflow-x-auto rounded-xl bg-black/60 p-4 font-mono text-[13px] leading-relaxed text-zinc-200 ring-1 ring-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F53688]">{`<Juice on="hover:lift press:sink">
   <Button>Book now</Button>
 </Juice>`}</pre>
-              <p className="mt-3 text-[13px] text-zinc-500">Open <span className="font-mono text-zinc-300">/juice</span> in your dev server to click behaviours onto your own components.</p>
+              <p className="mt-3 text-[13px] text-zinc-400">Open <span className="font-mono text-zinc-300">/juice</span> in your dev server to click behaviours onto your own components.</p>
             </Step>
           </div>
-          <div className="mt-6 flex flex-wrap gap-2 font-mono text-[13px] text-zinc-500">
+          <div className="mt-6 flex flex-wrap gap-2 font-mono text-[13px] text-zinc-400">
             {['list', 'check', 'update'].map((c) => `npx github:elliot-rylands/juice ${c}`).map((c) => <span key={c} className="rounded-lg bg-white/[0.04] px-3 py-1.5 ring-1 ring-white/10">{c}</span>)}
           </div>
         </Section>
@@ -387,7 +404,7 @@ export function Site() {
               <p className="mx-auto mt-4 max-w-lg text-zinc-400">Free and open source, MIT licensed. Add a little personality to something you shipped this week.</p>
               <div className="mt-8 flex flex-col items-center gap-3">
                 <Copy text={SCRIPT} label="<script src=…/juice.min.js>" />
-                <p className="text-[13px] text-zinc-500">Works today. <span className="font-mono text-zinc-300">{NPM_SOON}</span> arrives on npm in January 2027.</p>
+                <p className="text-[13px] text-zinc-400">Works today. <span className="font-mono text-zinc-300">{NPM_SOON}</span> arrives on npm in January 2027.</p>
                 <div className="mt-3 w-full"><Notify center /></div>
               </div>
             </div>
@@ -396,7 +413,7 @@ export function Site() {
       </main>
 
       <footer className="border-t border-white/10">
-        <div className="mx-auto flex max-w-6xl flex-col items-start gap-3 px-4 py-6 text-[13px] text-zinc-500 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 sm:px-6 sm:py-8">
+        <div className="mx-auto flex max-w-6xl flex-col items-start gap-3 px-4 py-6 text-[13px] text-zinc-400 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 sm:px-6 sm:py-8">
           <img src={`${base}juice-box.png`} alt="" className="size-7" />
           <span>Get juicy.</span>
           <span className="sm:ml-auto">Made by <a className="text-zinc-300 hover:text-white" href="https://elliotrylands.com">Elliot Rylands</a> · <a className="text-zinc-300 hover:text-white" href="https://github.com/elliot-rylands/juice">GitHub</a></span>
@@ -436,10 +453,22 @@ function Step({ n, title, children }: { n: string; title: string; children: Reac
 
 function Film() {
   const reduced = useReducedMotion()
+  const vid = useRef<HTMLVideoElement>(null)
+  const [playing, setPlaying] = useState(!reduced)
+  const toggle = () => { const v = vid.current; if (!v) return; if (v.paused) { v.play(); setPlaying(true) } else { v.pause(); setPlaying(false) } }
   return (
-    <section className="mx-auto max-w-6xl px-4 pb-8 sm:px-6">
+    <section className="mx-auto max-w-6xl px-4 pb-8 sm:px-6" aria-label="Juice film">
       <Juice on="scroll:reveal" block kind="media">
+        {!reduced && (
+          <button type="button" onClick={toggle} aria-label={playing ? 'Pause the film' : 'Play the film'}
+            className="absolute bottom-3 right-3 z-10 grid size-11 place-items-center rounded-full bg-black/70 text-white ring-1 ring-white/20 backdrop-blur hover:bg-black/90 sm:bottom-5 sm:right-5">
+            {playing
+              ? <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="currentColor"/></svg>
+              : <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>}
+          </button>
+        )}
         <video
+          ref={vid}
           src={`${base}juice-film.mp4`}
           poster={`${base}juice-film-poster.jpg`}
           autoPlay={!reduced}
@@ -478,12 +507,20 @@ function Anywhere() {
     <Section id="anywhere" eyebrow="Use it anywhere" title="One script. Any website.">
       <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Where to use Juice">
         {platforms.map((x) => (
-          <button key={x.id} type="button" role="tab" aria-selected={tab === x.id} onClick={() => setTab(x.id)}
+          <button key={x.id} id={`tab-${x.id}`} type="button" role="tab" aria-selected={tab === x.id} aria-controls="anywhere-panel" tabIndex={tab === x.id ? 0 : -1}
+            onClick={() => setTab(x.id)}
+            onKeyDown={(e) => {
+              const i = platforms.findIndex((q) => q.id === tab)
+              const n = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? platforms.length - 1 : null
+              if (n === null) return
+              e.preventDefault(); const next = platforms[(n + platforms.length) % platforms.length]; setTab(next.id)
+              requestAnimationFrame(() => document.getElementById(`tab-${next.id}`)?.focus())
+            }}
             className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-[14px] font-medium ring-1 transition-colors min-h-11 md:min-h-0 ${tab === x.id ? 'text-black ring-transparent' : 'text-zinc-300 ring-white/10 hover:bg-white/5'}`}
             style={tab === x.id ? { background: G } : undefined}>{x.name}</button>
         ))}
       </div>
-      <div className="grid gap-3 md:grid-cols-[1fr_1.3fr]">
+      <div id="anywhere-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="grid gap-3 md:grid-cols-[1fr_1.3fr]">
         <div className="rounded-2xl bg-white/[0.03] p-6 ring-1 ring-white/10">
           <ol className="space-y-4">
             {p.steps.map((st, i) => (
@@ -493,10 +530,10 @@ function Anywhere() {
               </li>
             ))}
           </ol>
-          <p className="mt-6 text-[13px] leading-relaxed text-zinc-500">Same smart rules everywhere: it reads each element, skips what does not fit, switches hover off on touch screens and movement off for reduced motion. No build step, about 43 KB gzipped.</p>
+          <p className="mt-6 text-[13px] leading-relaxed text-zinc-400">Same smart rules everywhere: it reads each element, skips what does not fit, switches hover off on touch screens and movement off for reduced motion. No build step, about 43 KB gzipped.</p>
         </div>
         <div className="relative">
-          <pre className="h-full overflow-x-auto rounded-2xl bg-black/60 p-5 font-mono text-[13px] leading-relaxed text-zinc-200 ring-1 ring-white/10">{p.code}</pre>
+          <pre tabIndex={0} aria-label="Code example" className="h-full overflow-x-auto rounded-2xl bg-black/60 p-5 font-mono text-[13px] leading-relaxed text-zinc-200 ring-1 ring-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F53688]">{p.code}</pre>
           <div className="absolute right-3 top-3"><Copy text={p.code} label="" /></div>
         </div>
       </div>

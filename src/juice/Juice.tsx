@@ -117,6 +117,7 @@ export const Juice = forwardRef<HTMLDivElement, JuiceProps>(function Juice(
       data-juice-kind={kind ?? undefined}
       className={className}
       {...props}
+      tabIndex={-1}
       {...rest}
       style={{ display: block ? 'block' : 'inline-flex', position: 'relative', ...(props.style as object), ...(style as object) }}
     >

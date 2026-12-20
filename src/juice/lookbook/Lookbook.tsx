@@ -97,11 +97,12 @@ export function Lookbook({ stories, env = 'local', title = 'Lookbook', logo }: L
     <div className="min-h-screen bg-[#000000] font-sans text-[14px] text-zinc-50 antialiased">
       {usesScroll && <ScrollProgress />}
       <header className="sticky top-0 z-30 h-14 border-b border-white/10 bg-[#000000]/90 backdrop-blur">
+        <h1 className="sr-only">{title}: try Juice behaviours on real components</h1>
         <div className="flex h-14 items-center gap-2 px-3 sm:gap-3 sm:px-5">
           {logo ?? (<><span className="grid size-7 place-items-center rounded-lg text-[13px] font-bold text-white" style={{ background: GRADIENT }}>J</span><span className="font-semibold">Juice</span></>)}
           <span className="hidden text-zinc-400 sm:inline">/</span>
           <span className="hidden truncate text-zinc-400 sm:inline">{title}</span>
-          <span className="rounded-full border border-white/10 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-zinc-500">{env}</span>
+          <span className="rounded-full border border-white/10 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-zinc-400">{env}</span>
           <span className="hidden text-[12px] text-zinc-400 xl:inline">{behaviours.length} behaviours</span>
           <div className="ml-auto hidden items-center gap-2 lg:flex">
             <TierSwitch maxTier={maxTier} onPick={(id) => { setMaxTier(id); setReplay((r) => r + 1) }} />
@@ -122,7 +123,7 @@ export function Lookbook({ stories, env = 'local', title = 'Lookbook', logo }: L
         {menu && (
           <>
             <button type="button" className="fixed inset-0 top-14 z-30 bg-black/60 lg:hidden" aria-label="Close menu" onClick={() => setMenu(false)} />
-            <div id="lookbook-menu" className="absolute inset-x-0 top-14 z-40 space-y-3 border-b border-white/10 bg-[#000000] px-3 py-3 shadow-2xl lg:hidden">
+            <div id="lookbook-menu" role="region" aria-label="Lookbook menu" className="absolute inset-x-0 top-14 z-40 space-y-3 border-b border-white/10 bg-[#000000] px-3 py-3 shadow-2xl lg:hidden">
               <div>
                 <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Boldest allowed</p>
                 <TierSwitch maxTier={maxTier} stacked onPick={(id) => { setMaxTier(id); setReplay((r) => r + 1) }} />
@@ -137,13 +138,13 @@ export function Lookbook({ stories, env = 'local', title = 'Lookbook', logo }: L
         )}
       </header>
 
-      <div className="sticky top-14 z-20 flex border-b border-white/10 bg-[#000000] lg:hidden" role="tablist">
+      <nav aria-label="Panels" className="sticky top-14 z-20 border-b border-white/10 bg-[#000000] lg:hidden"><div role="tablist" className="flex">
         {(['components', 'stage', 'behaviours'] as const).map((p) => (
           <button key={p} role="tab" aria-selected={pane === p} onClick={() => setPane(p)}
-            className={`min-h-11 flex-1 py-2.5 text-[13px] font-medium capitalize ${pane === p ? 'text-white' : 'text-zinc-500'}`}
+            className={`min-h-11 flex-1 py-2.5 text-[13px] font-medium capitalize ${pane === p ? 'text-white' : 'text-zinc-400'}`}
             style={pane === p ? { boxShadow: `inset 0 -2px 0 ${ACCENT}` } : undefined}>{p}</button>
         ))}
-      </div>
+      </div></nav>
 
       <div className="lg:grid lg:grid-cols-[210px_1fr_360px]">
         <nav className={`${pane === 'components' ? 'block' : 'hidden'} border-r border-white/10 p-3 lg:sticky lg:top-14 lg:block lg:h-[calc(100vh-56px)] lg:overflow-y-auto`}>
@@ -188,7 +189,7 @@ export function Lookbook({ stories, env = 'local', title = 'Lookbook', logo }: L
         <aside className={`${pane === 'behaviours' ? 'block' : 'hidden'} border-l border-white/10 p-4 lg:sticky lg:top-14 lg:block lg:h-[calc(100vh-56px)] lg:overflow-y-auto`}>
           {suggested.length > 0 && (
             <section className="mb-5 rounded-xl bg-[#100e16] p-3 ring-1 ring-white/10">
-              <h3 className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-zinc-200">Suggested for {kind && kindLabels[kind].toLowerCase()}</h3>
+              <h2 className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-zinc-200">Suggested for {kind && kindLabels[kind].toLowerCase()}</h2>
               <div className="flex flex-wrap gap-1.5">
                 {suggested.map((id) => <Chip key={id} id={id} on={picked.includes(id)} fit onClick={() => toggle(id)} />)}
               </div>
@@ -197,7 +198,7 @@ export function Lookbook({ stories, env = 'local', title = 'Lookbook', logo }: L
           {categories.map((c) => (
             <section key={c.id} className="mb-4">
               <div className="mb-1.5 flex items-baseline justify-between">
-                <h3 className="text-[12px] font-semibold uppercase tracking-wider text-zinc-200">{c.label}</h3>
+                <h2 className="text-[12px] font-semibold uppercase tracking-wider text-zinc-200">{c.label}</h2>
                 <span className="text-[11px] text-zinc-400">{c.hint}</span>
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -212,10 +213,10 @@ export function Lookbook({ stories, env = 'local', title = 'Lookbook', logo }: L
             <div className="mb-1.5 flex items-center justify-between">
               <div className="flex items-center gap-1">
                 {(['react', 'html'] as const).map((l) => (
-                  <button key={l} onClick={() => setLang(l)} className={`rounded-md px-2 py-0.5 text-[12px] font-semibold ${lang === l ? 'bg-white text-black' : 'text-zinc-400 hover:bg-white/5'}`}>{l === 'react' ? 'React' : 'HTML / any site'}</button>
+                  <button key={l} onClick={() => setLang(l)} aria-pressed={lang === l} className={`min-h-7 rounded-md px-2 py-1 text-[12px] font-semibold ${lang === l ? 'bg-white text-black' : 'text-zinc-400 hover:bg-white/5'}`}>{l === 'react' ? 'React' : 'HTML / any site'}</button>
                 ))}
               </div>
-              <button onClick={copy} className="rounded-md px-2 py-0.5 text-[12px] font-medium hover:bg-white/5" style={{ color: ACCENT }}>{copied ? 'Copied' : 'Copy'}</button>
+              <button type="button" onClick={copy} aria-label="Copy code" className="min-h-7 rounded-md px-2 py-1 text-[12px] font-medium hover:bg-white/5" style={{ color: ACCENT }}><span aria-hidden="true">{copied ? 'Copied' : 'Copy'}</span><span className="sr-only" aria-live="polite">{copied ? 'Copied to clipboard' : ''}</span></button>
             </div>
             <pre className="overflow-x-auto rounded-xl bg-black/60 p-3 ring-1 ring-white/10 font-mono text-[12px] leading-relaxed text-zinc-100">{lang === 'react' ? snippet : html}</pre>
             <p className="mt-2 text-[12px] leading-relaxed text-zinc-400">
@@ -244,10 +245,10 @@ function TierSwitch({ maxTier, onPick, stacked }: { maxTier: Tier; onPick: (id: 
 function ForceToggle({ force, onChange, roomy }: { force: boolean; onChange: (checked: boolean) => void; roomy?: boolean }) {
   return (
     <label className={roomy ? 'flex min-h-11 items-center gap-3 rounded-xl border border-white/10 px-3 text-[14px] text-zinc-100' : 'flex items-center gap-1.5 text-[12px] text-zinc-400'} title="Run everything, even what does not fit">
-      <input type="checkbox" className={roomy ? 'size-5 shrink-0' : ''} checked={force} onChange={(e) => onChange(e.target.checked)} />
+      <input type="checkbox" className={roomy ? 'size-5 shrink-0' : 'size-4 shrink-0'} checked={force} onChange={(e) => onChange(e.target.checked)} />
       <span>
         Force
-        {roomy && <span className="mt-0.5 block text-[12px] font-normal text-zinc-500">Run everything, even what does not fit</span>}
+        {roomy && <span className="mt-0.5 block text-[12px] font-normal text-zinc-400">Run everything, even what does not fit</span>}
       </span>
     </label>
   )
@@ -262,7 +263,7 @@ function Chip({ id, on, fit, why, onClick }: { id: string; on: boolean; fit: boo
       className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12px] font-medium transition-colors ${
         on
           ? fit ? 'border-transparent text-white' : 'border-amber-400/40 bg-amber-400/10 text-amber-300'
-          : fit ? 'border-white/10 bg-[#15131c] text-zinc-300 hover:border-white/25' : 'border-dashed border-white/10 bg-transparent text-zinc-500'
+          : fit ? 'border-white/10 bg-[#15131c] text-zinc-300 hover:border-white/25' : 'border-dashed border-white/10 bg-transparent text-zinc-400'
       }`}
       style={on && fit ? { background: GRADIENT } : undefined}
     >
